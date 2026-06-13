@@ -4,1242 +4,940 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SpecBuilder v2.1</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --bg-sidebar: #D9D9D9; --bg-sidebar-hover: #C8C8C8; --bg-main: #F0F0F0; --bg-card: #FFFFFF;
-  --accent: #003D6B; --accent-hover: #002E52; --accent-soft: #D6E4F0;
-  --text-primary: #1A1A1A; --text-secondary: #505050; --text-sidebar: #1A1A1A; --text-sidebar-muted: #606060;
-  --border: #BEBEBE; --border-sidebar: #ADADAD;
-  --success: #2E7D32; --warning: #B45309; --danger: #C62828;
-  --tree-line: #A0A0A0;
-  --btn-face: #D9D9D9; --btn-hi: #F5F5F5; --btn-sh: #888888;
-  --status-draft: #6B7280; --status-progress: #B45309; --status-review: #1565C0; --status-done: #2E7D32;
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F0F0F0;--bg-card:#fff;--bg-sb:#D9D9D9;--bg-sbh:#C8C8C8;
+  --acc:#003D6B;--acc2:#002E52;--acc-s:#D6E4F0;
+  --tx:#1A1A1A;--tx2:#505050;--tx-sb:#1A1A1A;--tx-sbm:#606060;
+  --bd:#BEBEBE;--bd-sb:#ADADAD;
+  --ok:#2E7D32;--warn:#B45309;--err:#C62828;
+  --bF:#D9D9D9;--bH:#F5F5F5;--bS:#888;
+  --tl:#A0A0A0;
 }
-html,body { height:100%; font-family:'Inter',sans-serif; }
-body { display:flex; flex-direction:column; background:var(--bg-main); color:var(--text-primary); overflow:hidden; }
+html,body{height:100%;font-family:'Inter',sans-serif;}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--tx);overflow:hidden;}
 
-/* ── TOPBAR ── */
-.topbar { height:44px; background:var(--accent); border-bottom:2px solid var(--accent-hover); display:flex; align-items:center; padding:0 16px; gap:10px; flex-shrink:0; z-index:10; }
-.topbar-logo { font-size:14px; font-weight:700; color:#fff; letter-spacing:.4px; text-transform:uppercase; white-space:nowrap; }
-.topbar-logo span { color:#7EC8E3; }
-.topbar-divider { width:1px; height:18px; background:rgba(255,255,255,.3); flex-shrink:0; }
-.topbar-project { font-size:12px; font-weight:600; color:#fff; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); padding:3px 10px; max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.topbar-project.none { color:rgba(255,255,255,.5); font-weight:400; font-style:italic; }
-.sync-status { display:flex; align-items:center; gap:5px; font-size:11px; color:rgba(255,255,255,.65); white-space:nowrap; }
-.sync-dot { width:7px; height:7px; border-radius:50%; background:#4CAF50; flex-shrink:0; }
-.sync-dot.syncing { background:#FFC107; animation:pulse .8s infinite; }
-.sync-dot.error { background:#EF5350; }
-.sync-dot.offline { background:rgba(255,255,255,.3); }
-@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
-.topbar-actions { margin-left:auto; display:flex; gap:6px; align-items:center; }
-.btn-top { padding:4px 11px; font-size:12px; font-weight:500; cursor:pointer; font-family:'Inter',sans-serif; transition:all .1s; border-radius:2px; }
-.btn-top.ghost { background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.3); }
-.btn-top.ghost:hover { background:rgba(255,255,255,.22); }
-.btn-top.primary { background:#F0F0F0; color:var(--accent); border:1px solid #ccc; font-weight:600; }
-.btn-top.primary:hover { background:#fff; }
-.btn-top.icon-only { padding:4px 7px; background:rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.25); display:flex; align-items:center; }
-.btn-top.icon-only svg { width:14px; height:14px; }
+/* TOPBAR */
+.topbar{height:44px;background:var(--acc);border-bottom:2px solid var(--acc2);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;z-index:10;}
+.t-logo{font-size:13px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;}
+.t-logo span{color:#7EC8E3;}
+.t-div{width:1px;height:18px;background:rgba(255,255,255,.3);flex-shrink:0;}
+.t-proj{font-size:12px;font-weight:600;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:3px 10px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.t-proj.none{color:rgba(255,255,255,.5);font-weight:400;font-style:italic;}
+.sync{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.65);white-space:nowrap;}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#4CAF50;flex-shrink:0;}
+.sync-dot.spin{background:#FFC107;animation:pulse .8s infinite;}
+.sync-dot.err{background:#EF5350;}
+.sync-dot.off{background:rgba(255,255,255,.3);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.t-acts{margin-left:auto;display:flex;gap:6px;align-items:center;}
+.btn-t{padding:4px 11px;font-size:12px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;transition:all .1s;border-radius:2px;}
+.btn-t.g{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);}
+.btn-t.g:hover{background:rgba(255,255,255,.22);}
+.btn-t.p{background:#F0F0F0;color:var(--acc);border:1px solid #ccc;font-weight:600;}
+.btn-t.p:hover{background:#fff;}
+.btn-t.ic{padding:4px 7px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;}
+.btn-t.ic svg{width:14px;height:14px;}
 
-/* ── WORKSPACE ── */
-.workspace { display:flex; flex:1; overflow:hidden; }
+/* WORKSPACE */
+.ws{display:flex;flex:1;overflow:hidden;}
 
-/* ── LEFT PANEL ── */
-.left-panel { width:295px; flex-shrink:0; background:var(--bg-sidebar); display:flex; flex-direction:column; border-right:2px solid var(--border-sidebar); overflow:hidden; }
-.tab-bar { display:flex; background:#B8B8B8; border-bottom:2px solid var(--border-sidebar); flex-shrink:0; }
-.tab-btn { flex:1; padding:7px 2px; font-size:10px; font-weight:700; cursor:pointer; background:transparent; border:none; color:var(--text-sidebar-muted); font-family:'Inter',sans-serif; border-bottom:2px solid transparent; margin-bottom:-2px; transition:all .1s; text-transform:uppercase; letter-spacing:.5px; }
-.tab-btn.active { color:var(--accent); border-bottom:2px solid var(--accent); background:var(--bg-sidebar); }
-.tab-btn:hover:not(.active) { background:var(--bg-sidebar-hover); color:var(--text-primary); }
-.pane { flex:1; display:none; flex-direction:column; overflow:hidden; }
-.pane.active { display:flex; }
+/* LEFT PANEL */
+.lp{width:290px;flex-shrink:0;background:var(--bg-sb);display:flex;flex-direction:column;border-right:2px solid var(--bd-sb);overflow:hidden;}
+.tab-bar{display:flex;background:#B8B8B8;border-bottom:2px solid var(--bd-sb);flex-shrink:0;}
+.tab-btn{flex:1;padding:7px 2px;font-size:10px;font-weight:700;cursor:pointer;background:transparent;border:none;color:var(--tx-sbm);font-family:'Inter',sans-serif;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .1s;text-transform:uppercase;letter-spacing:.5px;}
+.tab-btn.on{color:var(--acc);border-bottom:2px solid var(--acc);background:var(--bg-sb);}
+.tab-btn:hover:not(.on){background:var(--bg-sbh);color:var(--tx);}
+.pane{flex:1;display:none;flex-direction:column;overflow:hidden;}
+.pane.on{display:flex;}
 
 /* pane header */
-.pane-hdr { padding:9px 11px; border-bottom:1px solid var(--border-sidebar); background:#C4C4C4; flex-shrink:0; display:flex; align-items:center; gap:7px; }
-.pane-hdr-label { font-size:10px; font-weight:700; color:var(--accent); letter-spacing:.8px; text-transform:uppercase; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ph{padding:9px 11px;border-bottom:1px solid var(--bd-sb);background:#C4C4C4;flex-shrink:0;display:flex;align-items:center;gap:7px;}
+.ph-lbl{font-size:10px;font-weight:700;color:var(--acc);letter-spacing:.8px;text-transform:uppercase;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 
-/* raised button */
-.btn-r { padding:4px 9px; background:var(--btn-face); color:var(--accent); border-top:1px solid var(--btn-hi); border-left:1px solid var(--btn-hi); border-right:1px solid var(--btn-sh); border-bottom:1px solid var(--btn-sh); font-size:11px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; display:flex; align-items:center; gap:4px; transition:background .1s; border-radius:0; white-space:nowrap; }
-.btn-r svg { width:11px; height:11px; }
-.btn-r:hover { background:#E8E8E8; }
-.btn-r:active { border-top:1px solid var(--btn-sh); border-left:1px solid var(--btn-sh); border-right:1px solid var(--btn-hi); border-bottom:1px solid var(--btn-hi); }
+/* raised btn */
+.btn-r{padding:4px 9px;background:var(--bF);color:var(--acc);border-top:1px solid var(--bH);border-left:1px solid var(--bH);border-right:1px solid var(--bS);border-bottom:1px solid var(--bS);font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:4px;transition:background .1s;border-radius:0;white-space:nowrap;}
+.btn-r svg{width:11px;height:11px;}
+.btn-r:hover{background:#E8E8E8;}
+.btn-r:active{border-top:1px solid var(--bS);border-left:1px solid var(--bS);border-right:1px solid var(--bH);border-bottom:1px solid var(--bH);}
 
-/* projects list */
-.scroll-list { flex:1; overflow-y:auto; padding:4px 0; scrollbar-width:thin; scrollbar-color:var(--border-sidebar) transparent; }
-.scroll-list::-webkit-scrollbar { width:4px; }
-.scroll-list::-webkit-scrollbar-thumb { background:var(--border-sidebar); }
-.proj-item { display:flex; align-items:center; gap:8px; padding:8px 11px; cursor:pointer; font-size:12px; color:var(--text-sidebar); border-bottom:1px solid rgba(0,0,0,.05); transition:background .08s; user-select:none; }
-.proj-item:hover { background:var(--bg-sidebar-hover); }
-.proj-item.active { background:var(--accent); color:#fff; }
-.proj-item.active .proj-sub { color:rgba(255,255,255,.6); }
-.proj-icon { flex-shrink:0; color:var(--accent); }
-.proj-item.active .proj-icon { color:#7EC8E3; }
-.proj-info { flex:1; min-width:0; }
-.proj-name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.proj-sub { font-size:10px; color:var(--text-sidebar-muted); font-family:'JetBrains Mono',monospace; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.proj-acts { display:none; gap:2px; flex-shrink:0; }
-.proj-item:hover .proj-acts, .proj-item.active .proj-acts { display:flex; }
-.proj-act-btn { width:19px; height:19px; border:none; background:rgba(0,0,0,.08); color:var(--text-secondary); cursor:pointer; border-radius:2px; display:flex; align-items:center; justify-content:center; transition:all .1s; }
-.proj-item.active .proj-act-btn { background:rgba(255,255,255,.15); color:#fff; }
-.proj-act-btn:hover { background:rgba(0,0,0,.18) !important; }
-.proj-act-btn.danger:hover { background:rgba(198,40,40,.25) !important; color:#EF5350 !important; }
-.proj-act-btn svg { width:10px; height:10px; }
-.list-empty { padding:20px 14px; text-align:center; color:var(--text-sidebar-muted); font-size:12px; line-height:1.7; }
+/* scroll list */
+.sl{flex:1;overflow-y:auto;padding:4px 0;scrollbar-width:thin;scrollbar-color:var(--bd-sb) transparent;}
+.sl::-webkit-scrollbar{width:4px;}
+.sl::-webkit-scrollbar-thumb{background:var(--bd-sb);}
+.sl-empty{padding:20px 14px;text-align:center;color:var(--tx-sbm);font-size:12px;line-height:1.7;}
+
+/* project item */
+.pi{display:flex;align-items:center;gap:8px;padding:8px 11px;cursor:pointer;font-size:12px;color:var(--tx-sb);border-bottom:1px solid rgba(0,0,0,.05);transition:background .08s;user-select:none;}
+.pi:hover{background:var(--bg-sbh);}
+.pi.on{background:var(--acc);color:#fff;}
+.pi.on .pi-sub{color:rgba(255,255,255,.6);}
+.pi-ico{flex-shrink:0;color:var(--acc);}
+.pi.on .pi-ico{color:#7EC8E3;}
+.pi-info{flex:1;min-width:0;}
+.pi-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pi-sub{font-size:10px;color:var(--tx-sbm);font-family:'JetBrains Mono',monospace;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pi-acts{display:none;gap:2px;flex-shrink:0;}
+.pi:hover .pi-acts,.pi.on .pi-acts{display:flex;}
+.pi-ab{width:19px;height:19px;border:none;background:rgba(0,0,0,.08);color:var(--tx2);cursor:pointer;border-radius:2px;display:flex;align-items:center;justify-content:center;transition:all .1s;}
+.pi.on .pi-ab{background:rgba(255,255,255,.15);color:#fff;}
+.pi-ab:hover{background:rgba(0,0,0,.18)!important;}
+.pi-ab.d:hover{background:rgba(198,40,40,.25)!important;color:#EF5350!important;}
+.pi-ab svg{width:10px;height:10px;}
 
 /* tree */
-.tree-node { user-select:none; }
-.tree-row { display:flex; align-items:center; }
-.tree-inner { display:flex; align-items:center; gap:5px; flex:1; padding:5px 8px 5px 0; transition:background .08s; color:var(--text-sidebar); font-size:12px; font-weight:400; cursor:pointer; }
-.tree-inner:hover { background:var(--bg-sidebar-hover); }
-.tree-inner.active { background:var(--accent); color:#fff; }
-.tree-indent { display:flex; align-items:stretch; flex-shrink:0; }
-.ti-unit { width:16px; flex-shrink:0; position:relative; display:flex; justify-content:center; }
-.ti-unit::before { content:''; position:absolute; left:50%; top:0; bottom:0; width:1px; background:var(--tree-line); transform:translateX(-50%); }
-.ti-unit.lc::before { bottom:50%; }
-.ti-unit.hl::after { content:''; position:absolute; left:50%; top:50%; width:50%; height:1px; background:var(--tree-line); }
-.tree-tog { width:13px; height:13px; flex-shrink:0; display:flex; align-items:center; justify-content:center; color:var(--text-sidebar-muted); transition:transform .12s; font-size:9px; }
-.tree-tog.open { transform:rotate(90deg); }
-.tree-tog-ph { width:13px; flex-shrink:0; }
-.tree-ico { width:14px; height:14px; flex-shrink:0; display:flex; align-items:center; justify-content:center; }
-.tree-ico svg { width:13px; height:13px; }
-.tree-txt { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.tree-status-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
-.tree-badge { font-size:9px; font-weight:600; padding:1px 4px; text-transform:uppercase; letter-spacing:.3px; flex-shrink:0; }
-.b-mod { background:rgba(0,61,107,.12); color:#003D6B; border:1px solid rgba(0,61,107,.2); }
-.b-sub { background:rgba(0,90,142,.1); color:#005A8E; border:1px solid rgba(0,90,142,.2); }
-.b-scr { background:rgba(27,94,32,.1); color:#1B5E20; border:1px solid rgba(27,94,32,.2); }
-.tree-acts { display:none; gap:2px; flex-shrink:0; margin-right:4px; }
-.tree-inner:hover .tree-acts { display:flex; }
-.t-act-btn { width:17px; height:17px; border-top:1px solid var(--btn-hi); border-left:1px solid var(--btn-hi); border-right:1px solid var(--btn-sh); border-bottom:1px solid var(--btn-sh); background:var(--btn-face); color:var(--accent); cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .1s; }
-.t-act-btn:hover { background:#E8E8E8; }
-.t-act-btn.danger:hover { background:#FDDEDE; color:#C62828; }
-.t-act-btn svg { width:10px; height:10px; }
-.tree-inner.active .t-act-btn { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.4); color:#fff; }
-.tree-inner.active .t-act-btn:hover { background:rgba(255,255,255,.35); }
-.tree-children { display:none; }
-.tree-children.open { display:block; }
+.tn{user-select:none;}
+.tr{display:flex;align-items:center;}
+.ti{display:flex;align-items:center;gap:5px;flex:1;padding:5px 8px 5px 0;transition:background .08s;color:var(--tx-sb);font-size:12px;cursor:pointer;}
+.ti:hover{background:var(--bg-sbh);}
+.ti.on{background:var(--acc);color:#fff;}
+.tind{display:flex;align-items:stretch;flex-shrink:0;}
+.tiu{width:16px;flex-shrink:0;position:relative;display:flex;justify-content:center;}
+.tiu::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--tl);transform:translateX(-50%);}
+.tiu.lc::before{bottom:50%;}
+.tiu.hl::after{content:'';position:absolute;left:50%;top:50%;width:50%;height:1px;background:var(--tl);}
+.ttog{width:13px;height:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--tx-sbm);transition:transform .12s;font-size:9px;}
+.ttog.op{transform:rotate(90deg);}
+.ttog-ph{width:13px;flex-shrink:0;}
+.tico{width:14px;height:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.tico svg{width:13px;height:13px;}
+.ttxt{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tsdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tbadge{font-size:9px;font-weight:600;padding:1px 4px;text-transform:uppercase;letter-spacing:.3px;flex-shrink:0;}
+.b-mod{background:rgba(0,61,107,.12);color:#003D6B;border:1px solid rgba(0,61,107,.2);}
+.b-sub{background:rgba(0,90,142,.1);color:#005A8E;border:1px solid rgba(0,90,142,.2);}
+.b-scr{background:rgba(27,94,32,.1);color:#1B5E20;border:1px solid rgba(27,94,32,.2);}
+.tacts{display:none;gap:2px;flex-shrink:0;margin-right:4px;}
+.ti:hover .tacts{display:flex;}
+.tab{width:17px;height:17px;border-top:1px solid var(--bH);border-left:1px solid var(--bH);border-right:1px solid var(--bS);border-bottom:1px solid var(--bS);background:var(--bF);color:var(--acc);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .1s;}
+.tab:hover{background:#E8E8E8;}
+.tab.d:hover{background:#FDDEDE;color:#C62828;}
+.tab svg{width:10px;height:10px;}
+.ti.on .tab{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.4);color:#fff;}
+.ti.on .tab:hover{background:rgba(255,255,255,.35);}
+.tkids{display:none;}
+.tkids.op{display:block;}
+.sd-draft{background:#6B7280;}
+.sd-progress{background:#B45309;}
+.sd-review{background:#1565C0;}
+.sd-done{background:#2E7D32;}
 
-/* settings pane */
-.set-section { padding:11px 12px; border-bottom:1px solid var(--border-sidebar); }
-.set-title { font-size:10px; font-weight:700; color:var(--accent); letter-spacing:.7px; text-transform:uppercase; margin-bottom:7px; }
-.set-input { width:100%; padding:5px 8px; font-size:11px; font-family:'JetBrains Mono',monospace; background:#fff; outline:none; margin-bottom:6px; border-radius:0; border-top:1px solid var(--btn-sh); border-left:1px solid var(--btn-sh); border-right:1px solid var(--btn-hi); border-bottom:1px solid var(--btn-hi); color:var(--text-primary); }
-.set-input:focus { outline:1px solid var(--accent); border-color:var(--accent); }
-.set-hint { font-size:10px; color:var(--text-sidebar-muted); line-height:1.6; margin-bottom:8px; }
-.set-hint a { color:var(--accent); }
-.set-hint code { font-family:'JetBrains Mono',monospace; background:#E8E8E8; padding:1px 4px; font-size:10px; }
+/* settings */
+.ss{padding:11px 12px;border-bottom:1px solid var(--bd-sb);}
+.ss-t{font-size:10px;font-weight:700;color:var(--acc);letter-spacing:.7px;text-transform:uppercase;margin-bottom:7px;}
+.ss-i{width:100%;padding:5px 8px;font-size:11px;font-family:'JetBrains Mono',monospace;background:#fff;outline:none;margin-bottom:6px;border-radius:0;border-top:1px solid var(--bS);border-left:1px solid var(--bS);border-right:1px solid var(--bH);border-bottom:1px solid var(--bH);color:var(--tx);}
+.ss-i:focus{outline:1px solid var(--acc);border-color:var(--acc);}
+.ss-h{font-size:10px;color:var(--tx-sbm);line-height:1.6;margin-bottom:8px;}
+.ss-h a{color:var(--acc);}
+.ss-h code{font-family:'JetBrains Mono',monospace;background:#E8E8E8;padding:1px 4px;font-size:10px;}
 
-/* ── MAIN PANEL ── */
-.main { flex:1; display:flex; flex-direction:column; overflow:hidden; background:var(--bg-main); }
-.empty-state { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; color:var(--text-secondary); }
-.es-icon { width:52px; height:52px; background:var(--accent-soft); border:1px solid #B8CCE0; display:flex; align-items:center; justify-content:center; }
-.es-icon svg { width:24px; height:24px; color:var(--accent); }
-.empty-state h2 { font-size:15px; font-weight:600; color:var(--text-primary); }
-.empty-state p { font-size:12px; max-width:280px; text-align:center; line-height:1.7; }
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.es{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--tx2);}
+.es-ico{width:52px;height:52px;background:var(--acc-s);border:1px solid #B8CCE0;display:flex;align-items:center;justify-content:center;}
+.es-ico svg{width:24px;height:24px;color:var(--acc);}
+.es h2{font-size:15px;font-weight:600;color:var(--tx);}
+.es p{font-size:12px;max-width:280px;text-align:center;line-height:1.7;}
 
-/* ── SCREEN DETAIL ── */
-.screen-detail { flex:1; display:none; flex-direction:column; overflow:hidden; }
-.screen-detail.visible { display:flex; }
+/* SCREEN DETAIL */
+.sd{flex:1;display:none;flex-direction:column;overflow:hidden;}
+.sd.on{display:flex;}
 
 /* detail topbar */
-.detail-topbar { padding:10px 20px 0; background:var(--bg-main); flex-shrink:0; border-bottom:1px solid var(--border); }
-.detail-path { font-size:11px; color:var(--text-secondary); font-family:'JetBrains Mono',monospace; margin-bottom:4px; }
-.detail-title-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-.detail-title-input { font-size:19px; font-weight:700; color:var(--text-primary); border:none; background:transparent; outline:none; flex:1; font-family:'Inter',sans-serif; border-bottom:2px solid transparent; padding-bottom:2px; transition:border-color .15s; }
-.detail-title-input:focus { border-bottom:2px solid var(--accent); }
-.status-select { padding:3px 8px; font-size:11px; font-family:'Inter',sans-serif; font-weight:600; border-top:1px solid var(--btn-sh); border-left:1px solid var(--btn-sh); border-right:1px solid var(--btn-hi); border-bottom:1px solid var(--btn-hi); background:#fff; cursor:pointer; outline:none; color:var(--text-primary); }
-.status-select:focus { outline:1px solid var(--accent); }
+.dtop{padding:10px 18px 0;flex-shrink:0;border-bottom:1px solid var(--bd);}
+.dpath{font-size:11px;color:var(--tx2);font-family:'JetBrains Mono',monospace;margin-bottom:4px;}
+.dtitle-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.dtitle{font-size:19px;font-weight:700;color:var(--tx);border:none;background:transparent;outline:none;flex:1;font-family:'Inter',sans-serif;border-bottom:2px solid transparent;padding-bottom:2px;transition:border-color .15s;}
+.dtitle:focus{border-bottom:2px solid var(--acc);}
+.ssel{padding:3px 8px;font-size:11px;font-family:'Inter',sans-serif;font-weight:600;border-top:1px solid var(--bS);border-left:1px solid var(--bS);border-right:1px solid var(--bH);border-bottom:1px solid var(--bH);background:#fff;cursor:pointer;outline:none;color:var(--tx);}
+.ssel:focus{outline:1px solid var(--acc);}
 
-/* section tabs inside screen */
-.sec-tabs { display:flex; gap:0; overflow-x:auto; scrollbar-width:none; }
-.sec-tabs::-webkit-scrollbar { display:none; }
-.sec-tab { padding:6px 13px; font-size:11px; font-weight:600; cursor:pointer; background:transparent; border:none; color:var(--text-sidebar-muted); font-family:'Inter',sans-serif; border-bottom:2px solid transparent; transition:all .1s; white-space:nowrap; flex-shrink:0; }
-.sec-tab.active { color:var(--accent); border-bottom:2px solid var(--accent); }
-.sec-tab:hover:not(.active) { color:var(--text-primary); }
-.sec-tab .tab-num { font-size:9px; background:rgba(0,0,0,.08); border-radius:2px; padding:1px 4px; margin-left:4px; font-weight:700; }
-.sec-tab.active .tab-num { background:var(--accent); color:#fff; }
+/* section tabs */
+.stabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;}
+.stabs::-webkit-scrollbar{display:none;}
+.stab{padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer;background:transparent;border:none;color:var(--tx-sbm);font-family:'Inter',sans-serif;border-bottom:2px solid transparent;transition:all .1s;white-space:nowrap;flex-shrink:0;}
+.stab.on{color:var(--acc);border-bottom:2px solid var(--acc);}
+.stab:hover:not(.on){color:var(--tx);}
+.stab .tn-badge{font-size:9px;background:rgba(0,0,0,.08);border-radius:2px;padding:1px 4px;margin-left:3px;font-weight:700;}
+.stab.on .tn-badge{background:var(--acc);color:#fff;}
 
 /* section content */
-.sec-content { flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border) transparent; }
-.sec-content::-webkit-scrollbar { width:6px; }
-.sec-content::-webkit-scrollbar-thumb { background:var(--border); }
-.sec-pane { display:none; padding:16px 20px 24px; }
-.sec-pane.active { display:block; }
+.scontent{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bd) transparent;}
+.scontent::-webkit-scrollbar{width:6px;}
+.scontent::-webkit-scrollbar-thumb{background:var(--bd);}
+.spane{display:none;padding:14px 18px 20px;}
+.spane.on{display:block;}
 
-.sec-card { background:var(--bg-card); border-top:1px solid var(--btn-hi); border-left:1px solid var(--btn-hi); border-right:1px solid var(--btn-sh); border-bottom:1px solid var(--btn-sh); overflow:hidden; }
-.sec-card-hdr { display:flex; align-items:center; gap:8px; padding:8px 13px; background:#E8E8E8; border-bottom:1px solid var(--border); }
-.sec-hdr-ico { width:18px; height:18px; border-radius:2px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
-.sec-hdr-ico svg { width:11px; height:11px; }
-.sec-hdr-label { font-size:11px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.6px; }
-.sec-hdr-guide { font-size:10px; color:#9CA3AF; margin-left:auto; font-style:italic; }
-.sec-textarea { width:100%; min-height:130px; padding:12px 14px; border:none; outline:none; font-family:'Inter',sans-serif; font-size:13px; line-height:1.75; color:var(--text-primary); background:transparent; resize:vertical; }
-.sec-textarea::placeholder { color:#C0C0C0; }
-.sec-card:focus-within { outline:1px solid var(--accent); border-color:var(--accent); }
+/* field card */
+.fc{background:var(--bg-card);border-top:1px solid var(--bH);border-left:1px solid var(--bH);border-right:1px solid var(--bS);border-bottom:1px solid var(--bS);overflow:hidden;}
+.fc:focus-within{outline:1px solid var(--acc);border-color:var(--acc);}
+.fc-hdr{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#E8E8E8;border-bottom:1px solid var(--bd);}
+.fc-ico{width:18px;height:18px;border-radius:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fc-ico svg{width:11px;height:11px;}
+.fc-lbl{font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.6px;}
+.fc-guide{font-size:10px;color:#9CA3AF;margin-left:auto;font-style:italic;}
+.fc-ta{width:100%;min-height:120px;padding:12px 14px;border:none;outline:none;font-family:'Inter',sans-serif;font-size:13px;line-height:1.75;color:var(--tx);background:transparent;resize:vertical;}
+.fc-ta::placeholder{color:#C0C0C0;}
+.fc-acts{display:flex;gap:6px;padding:7px 12px;background:#F4F4F4;border-top:1px solid var(--bd);}
+.btn-s{padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:4px;border-radius:0;transition:all .1s;border-top:1px solid var(--bH);border-left:1px solid var(--bH);border-right:1px solid var(--bS);border-bottom:1px solid var(--bS);background:var(--bF);color:var(--tx);}
+.btn-s svg{width:11px;height:11px;}
+.btn-s:hover{background:#E8E8E8;}
+.btn-s.ai{color:var(--acc);font-weight:700;}
+.btn-s:active{border-top:1px solid var(--bS);border-left:1px solid var(--bS);border-right:1px solid var(--bH);border-bottom:1px solid var(--bH);}
+.btn-s:disabled{opacity:.5;cursor:not-allowed;}
 
-/* section actions bar */
-.sec-actions { display:flex; gap:6px; padding:8px 13px; background:#F4F4F4; border-top:1px solid var(--border); }
-.btn-sec { padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; display:flex; align-items:center; gap:4px; border-radius:0; transition:all .1s; border-top:1px solid var(--btn-hi); border-left:1px solid var(--btn-hi); border-right:1px solid var(--btn-sh); border-bottom:1px solid var(--btn-sh); background:var(--btn-face); color:var(--text-primary); }
-.btn-sec svg { width:11px; height:11px; }
-.btn-sec:hover { background:#E8E8E8; }
-.btn-sec.ai { color:var(--accent); font-weight:700; }
-.btn-sec:active { border-top:1px solid var(--btn-sh); border-left:1px solid var(--btn-sh); border-right:1px solid var(--btn-hi); border-bottom:1px solid var(--btn-hi); }
+/* PROMPT TAB */
+.ptab{display:none;padding:16px 18px;flex-direction:column;gap:12px;overflow-y:auto;}
+.ptab.on{display:flex;}
+.ptargets{display:flex;gap:6px;flex-wrap:wrap;}
+.tchip{padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;border-top:1px solid var(--bH);border-left:1px solid var(--bH);border-right:1px solid var(--bS);border-bottom:1px solid var(--bS);background:var(--bF);color:var(--tx);transition:all .1s;border-radius:0;}
+.tchip.on{background:var(--acc);color:#fff;border-color:var(--acc2);}
+.tchip:hover:not(.on){background:#E8E8E8;}
+.gen-btn{align-self:flex-start;padding:7px 18px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;background:var(--acc);color:#fff;border:none;border-right:2px solid var(--acc2);border-bottom:2px solid var(--acc2);transition:all .1s;}
+.gen-btn:hover{background:var(--acc2);}
+.pout-wrap{background:var(--bg-card);border-top:1px solid var(--bH);border-left:1px solid var(--bH);border-right:1px solid var(--bS);border-bottom:1px solid var(--bS);display:flex;flex-direction:column;min-height:180px;}
+.pout-hdr{padding:7px 12px;background:#E8E8E8;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;}
+.pout-hdr-t{font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px;}
+.pout{flex:1;padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;color:var(--tx);white-space:pre-wrap;overflow-y:auto;min-height:140px;}
+.pout-empty{color:var(--tx2);font-size:12px;font-family:'Inter',sans-serif;font-style:italic;}
 
-/* prompt IA tab */
-.prompt-panel { flex:1; display:none; padding:20px; overflow-y:auto; flex-direction:column; gap:14px; }
-.prompt-panel.active { display:flex; }
-.prompt-targets { display:flex; gap:6px; flex-wrap:wrap; }
-.target-chip { padding:5px 12px; font-size:11px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; border-top:1px solid var(--btn-hi); border-left:1px solid var(--btn-hi); border-right:1px solid var(--btn-sh); border-bottom:1px solid var(--btn-sh); background:var(--btn-face); color:var(--text-primary); transition:all .1s; border-radius:0; }
-.target-chip.selected { background:var(--accent); color:#fff; border-color:var(--accent-hover); }
-.target-chip:hover:not(.selected) { background:#E8E8E8; }
-.prompt-generate-btn { align-self:flex-start; padding:7px 18px; font-size:13px; font-weight:700; cursor:pointer; font-family:'Inter',sans-serif; background:var(--accent); color:#fff; border:none; border-right:2px solid var(--accent-hover); border-bottom:2px solid var(--accent-hover); transition:all .1s; }
-.prompt-generate-btn:hover { background:var(--accent-hover); }
-.prompt-output-wrap { background:var(--bg-card); border-top:1px solid var(--btn-hi); border-left:1px solid var(--btn-hi); border-right:1px solid var(--btn-sh); border-bottom:1px solid var(--btn-sh); flex:1; display:flex; flex-direction:column; min-height:200px; }
-.prompt-output-hdr { padding:7px 12px; background:#E8E8E8; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
-.prompt-output-hdr-title { font-size:11px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.5px; }
-.prompt-output { flex:1; padding:14px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.7; color:var(--text-primary); white-space:pre-wrap; overflow-y:auto; }
-.prompt-empty { color:var(--text-secondary); font-size:12px; font-family:'Inter',sans-serif; font-style:italic; }
+/* NODE INFO */
+.ni{flex:1;display:none;align-items:center;justify-content:center;}
+.ni.on{display:flex;}
+.ni-card{background:var(--bg-card);max-width:420px;width:100%;padding:18px 20px;border-top:1px solid var(--bH);border-left:1px solid var(--bH);border-right:1px solid var(--bS);border-bottom:1px solid var(--bS);}
+.ni-card h3{font-size:13px;font-weight:700;color:var(--tx);margin-bottom:6px;}
+.ni-card p{font-size:12px;color:var(--tx2);line-height:1.65;}
+.prog-row{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.prog-bar{flex:1;height:6px;background:#E0E0E0;border:1px solid #BDBDBD;}
+.prog-fill{height:100%;background:var(--acc);transition:width .3s;}
+.prog-lbl{font-size:11px;color:var(--tx2);white-space:nowrap;}
+.ni-acts{display:flex;gap:6px;margin-top:13px;flex-wrap:wrap;}
+.btn-ni{padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;border-radius:0;transition:all .1s;}
+.btn-ni svg{width:12px;height:12px;}
+.btn-ni.p{background:var(--bF);color:var(--acc);border-top:1px solid var(--bH);border-left:1px solid var(--bH);border-right:1px solid var(--bS);border-bottom:1px solid var(--bS);}
+.btn-ni.p:hover{background:#E8E8E8;}
+.btn-ni.s{background:transparent;color:var(--acc);border:1px solid var(--acc);}
+.btn-ni.s:hover{background:var(--acc-s);}
 
-/* node info panel */
-.node-info { flex:1; display:none; align-items:center; justify-content:center; }
-.node-info.visible { display:flex; }
-.ni-card { background:var(--bg-card); max-width:420px; width:100%; padding:18px 20px; border-top:1px solid var(--btn-hi); border-left:1px solid var(--btn-hi); border-right:1px solid var(--btn-sh); border-bottom:1px solid var(--btn-sh); }
-.ni-card h3 { font-size:13px; font-weight:700; color:var(--text-primary); margin-bottom:6px; }
-.ni-card p { font-size:12px; color:var(--text-secondary); line-height:1.65; }
-.ni-actions { display:flex; gap:6px; margin-top:13px; flex-wrap:wrap; }
-.btn-ni { padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; display:flex; align-items:center; gap:5px; border-radius:0; transition:all .1s; }
-.btn-ni svg { width:12px; height:12px; }
-.btn-ni.primary { background:var(--btn-face); color:var(--accent); border-top:1px solid var(--btn-hi); border-left:1px solid var(--btn-hi); border-right:1px solid var(--btn-sh); border-bottom:1px solid var(--btn-sh); }
-.btn-ni.primary:hover { background:#E8E8E8; }
-.btn-ni.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
-.btn-ni.secondary:hover { background:var(--accent-soft); }
+/* MODALS */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:100;}
+.mo.on{display:flex;}
+.md{background:#F0F0F0;box-shadow:4px 4px 0 rgba(0,0,0,.4),inset 1px 1px 0 #fff;animation:mIn .15s ease;border:2px solid var(--acc);width:440px;}
+.md.w{width:620px;}
+.md.xl{width:760px;}
+@keyframes mIn{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
+.md-t{font-size:12px;font-weight:700;color:#fff;background:var(--acc);padding:8px 14px;text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;justify-content:space-between;}
+.md-x{background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:16px;line-height:1;padding:0 2px;}
+.md-x:hover{color:#fff;}
+.md-b{padding:16px 18px 12px;}
+.md-sub{font-size:12px;color:var(--tx2);margin-bottom:13px;line-height:1.5;}
+.md-lbl{font-size:10px;font-weight:700;color:var(--tx2);margin-bottom:4px;display:block;text-transform:uppercase;letter-spacing:.5px;}
+.md-inp{width:100%;padding:6px 10px;font-size:13px;font-family:'Inter',sans-serif;color:var(--tx);outline:none;background:#fff;margin-bottom:11px;border-radius:0;border-top:1px solid var(--bS);border-left:1px solid var(--bS);border-right:1px solid var(--bH);border-bottom:1px solid var(--bH);}
+.md-inp:focus{outline:1px solid var(--acc);border-color:var(--acc);}
+.md-tg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:13px;}
+.mto{border:1px solid var(--bd);padding:9px 6px;cursor:pointer;transition:all .1s;text-align:center;background:#fff;}
+.mto:hover{border-color:var(--acc);background:var(--acc-s);}
+.mto.on{border-color:var(--acc);background:var(--acc-s);border-width:2px;}
+.mto-l{font-size:11px;font-weight:600;color:var(--tx);display:block;margin-top:3px;}
+.mto-d{font-size:10px;color:var(--tx2);display:block;}
+.md-f{display:flex;justify-content:flex-end;gap:6px;padding:9px 14px;background:#D0D0D0;border-top:1px solid var(--bd-sb);}
+.btn-m{padding:5px 15px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;border-top:1px solid var(--bH);border-left:1px solid var(--bH);border-right:1px solid var(--bS);border-bottom:1px solid var(--bS);border-radius:0;transition:all .1s;}
+.btn-m:active{border-top:1px solid var(--bS);border-left:1px solid var(--bS);border-right:1px solid var(--bH);border-bottom:1px solid var(--bH);}
+.btn-m.c{background:var(--bF);color:var(--tx);}
+.btn-m.c:hover{background:#E8E8E8;}
+.btn-m.ok{background:var(--acc);color:#fff;border-color:var(--acc2);}
+.btn-m.ok:hover{background:var(--acc2);}
+.btn-m:disabled{opacity:.5;cursor:not-allowed;}
+.exp-code{background:#1A1F2E;color:#A8B2D8;padding:12px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.6;white-space:pre;overflow:auto;max-height:320px;border:1px solid #000;}
 
-/* ── MODALS ── */
-.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:100; }
-.modal-overlay.open { display:flex; }
-.modal { background:#F0F0F0; box-shadow:4px 4px 0 rgba(0,0,0,.4),inset 1px 1px 0 #fff; animation:mIn .15s ease; border:2px solid var(--accent); width:440px; }
-.modal.wide { width:640px; }
-.modal.xl { width:760px; }
-@keyframes mIn { from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none} }
-.modal-title { font-size:12px; font-weight:700; color:#fff; background:var(--accent); padding:8px 14px; text-transform:uppercase; letter-spacing:.4px; display:flex; align-items:center; justify-content:space-between; }
-.modal-x { background:none; border:none; color:rgba(255,255,255,.7); cursor:pointer; font-size:16px; line-height:1; padding:0 2px; }
-.modal-x:hover { color:#fff; }
-.modal-body { padding:16px 18px 12px; }
-.modal-sub { font-size:12px; color:var(--text-secondary); margin-bottom:13px; line-height:1.5; }
-.modal-lbl { font-size:10px; font-weight:700; color:var(--text-secondary); margin-bottom:4px; display:block; text-transform:uppercase; letter-spacing:.5px; }
-.modal-inp { width:100%; padding:6px 10px; font-size:13px; font-family:'Inter',sans-serif; color:var(--text-primary); outline:none; background:#fff; margin-bottom:11px; border-radius:0; border-top:1px solid var(--btn-sh); border-left:1px solid var(--btn-sh); border-right:1px solid var(--btn-hi); border-bottom:1px solid var(--btn-hi); }
-.modal-inp:focus { outline:1px solid var(--accent); border-color:var(--accent); }
-.modal-inp.mono { font-family:'JetBrains Mono',monospace; font-size:12px; }
-.modal-type-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:13px; }
-.mto { border:1px solid var(--border); padding:9px 6px; cursor:pointer; transition:all .1s; text-align:center; background:#fff; }
-.mto:hover { border-color:var(--accent); background:var(--accent-soft); }
-.mto.sel { border-color:var(--accent); background:var(--accent-soft); border-width:2px; }
-.mto input { display:none; }
-.mto-label { font-size:11px; font-weight:600; color:var(--text-primary); display:block; margin-top:3px; }
-.mto-desc { font-size:10px; color:var(--text-secondary); display:block; }
-.modal-footer { display:flex; justify-content:flex-end; gap:6px; padding:9px 14px; background:#D0D0D0; border-top:1px solid var(--border-sidebar); }
-.btn-m { padding:5px 15px; font-size:12px; font-weight:600; cursor:pointer; font-family:'Inter',sans-serif; border-top:1px solid var(--btn-hi); border-left:1px solid var(--btn-hi); border-right:1px solid var(--btn-sh); border-bottom:1px solid var(--btn-sh); border-radius:0; transition:all .1s; }
-.btn-m:active { border-top:1px solid var(--btn-sh); border-left:1px solid var(--btn-sh); border-right:1px solid var(--btn-hi); border-bottom:1px solid var(--btn-hi); }
-.btn-m.cancel { background:var(--btn-face); color:var(--text-primary); }
-.btn-m.cancel:hover { background:#E8E8E8; }
-.btn-m.ok { background:var(--accent); color:#fff; border-color:var(--accent-hover); }
-.btn-m.ok:hover { background:var(--accent-hover); }
-.btn-m:disabled { opacity:.5; cursor:not-allowed; }
-
-/* export code */
-.exp-code { background:#1A1F2E; color:#A8B2D8; padding:12px; font-family:'JetBrains Mono',monospace; font-size:11px; line-height:1.6; white-space:pre; overflow:auto; max-height:320px; border:1px solid #000; }
-
-/* project form in modal */
-.form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.form-group { display:flex; flex-direction:column; }
-
-/* toast */
-.toast-wrap { position:fixed; bottom:20px; right:20px; z-index:200; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
-.toast { padding:9px 14px; font-size:12px; font-weight:500; color:#fff; box-shadow:2px 2px 0 rgba(0,0,0,.3); display:flex; align-items:center; gap:7px; animation:tIn .2s ease; max-width:300px; }
-.toast.success { background:#2E7D32; }
-.toast.error { background:#C62828; }
-.toast.info { background:var(--accent); }
-.toast svg { width:13px; height:13px; flex-shrink:0; }
-@keyframes tIn { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none} }
-
-/* progress bar in node info */
-.progress-row { display:flex; align-items:center; gap:8px; margin-top:10px; }
-.progress-bar { flex:1; height:6px; background:#E0E0E0; border:1px solid #BDBDBD; }
-.progress-fill { height:100%; background:var(--accent); transition:width .3s; }
-.progress-label { font-size:11px; color:var(--text-secondary); white-space:nowrap; }
-
-/* status colors */
-.sd-draft { background:var(--status-draft); }
-.sd-progress { background:var(--status-progress); }
-.sd-review { background:var(--status-review); }
-.sd-done { background:var(--status-done); }
+/* TOAST */
+.tw{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+.toast{padding:9px 14px;font-size:12px;font-weight:500;color:#fff;box-shadow:2px 2px 0 rgba(0,0,0,.3);display:flex;align-items:center;gap:7px;animation:tIn .2s ease;max-width:300px;}
+.toast.ok{background:#2E7D32;}
+.toast.err{background:#C62828;}
+.toast.info{background:var(--acc);}
+.toast svg{width:13px;height:13px;flex-shrink:0;}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
 
+<!-- TOPBAR -->
 <div class="topbar">
-  <div class="topbar-logo">Spec<span>Builder</span> <span style="font-size:10px;opacity:.6;font-weight:400;text-transform:none;letter-spacing:0">v2.1</span></div>
-  <div class="topbar-divider"></div>
-  <div class="topbar-project none" id="topbarProject">Nenhum projeto aberto</div>
-  <div class="topbar-divider"></div>
-  <div class="sync-status" id="syncStatus">
-    <div class="sync-dot offline" id="syncDot"></div>
-    <span id="syncText">Sem Gist</span>
+  <div class="t-logo">Spec<span>Builder</span> <span style="font-size:10px;opacity:.55;font-weight:400;text-transform:none;letter-spacing:0">v2.1</span></div>
+  <div class="t-div"></div>
+  <div class="t-proj none" id="tProj">Nenhum projeto aberto</div>
+  <div class="t-div"></div>
+  <div class="sync">
+    <div class="sync-dot off" id="syncDot"></div>
+    <span id="syncTxt">Sem Gist</span>
   </div>
-  <div class="topbar-actions">
-    <button class="btn-top ghost" onclick="openExportSpec()">Ver Spec</button>
-    <button class="btn-top icon-only" title="Exportar JSON" onclick="openExportJSON()">
+  <div class="t-acts">
+    <button class="btn-t g" onclick="openExportSpec()">Ver Spec</button>
+    <button class="btn-t ic" title="JSON" onclick="openExportJSON()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     </button>
   </div>
 </div>
 
-<div class="workspace">
+<div class="ws">
 
-  <!-- LEFT PANEL -->
-  <div class="left-panel">
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tab-projects" onclick="switchTab('projects')">Projetos</button>
-      <button class="tab-btn" id="tab-tree" onclick="switchTab('tree')">Estrutura</button>
-      <button class="tab-btn" id="tab-settings" onclick="switchTab('settings')">Config</button>
+<!-- LEFT PANEL -->
+<div class="lp">
+  <div class="tab-bar">
+    <button class="tab-btn on" id="tb-proj" onclick="switchTab('proj')">Projetos</button>
+    <button class="tab-btn" id="tb-tree" onclick="switchTab('tree')">Estrutura</button>
+    <button class="tab-btn" id="tb-cfg" onclick="switchTab('cfg')">Config</button>
+  </div>
+
+  <!-- PROJECTS -->
+  <div class="pane on" id="pn-proj">
+    <div class="ph">
+      <span class="ph-lbl">Meus Projetos</span>
+      <button class="btn-r" onclick="openNewProj()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Novo
+      </button>
+    </div>
+    <div class="sl" id="projList"></div>
+  </div>
+
+  <!-- TREE -->
+  <div class="pane" id="pn-tree">
+    <div class="ph">
+      <span class="ph-lbl" id="treeTitle">Estrutura</span>
+      <button class="btn-r" id="btnAddMod" onclick="openAddModal('module',null)" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Módulo
+      </button>
+    </div>
+    <div class="sl" id="treeEl">
+      <div class="sl-empty">Selecione um projeto.</div>
+    </div>
+  </div>
+
+  <!-- CONFIG -->
+  <div class="pane" id="pn-cfg">
+    <div class="ss">
+      <div class="ss-t">GitHub Token</div>
+      <input class="ss-i" id="cfgToken" type="password" placeholder="ghp_xxxxxxxxxxxx" oninput="saveSettings()">
+      <div class="ss-h">Crie em <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a> com escopo <code>gist</code>.</div>
+      <button class="btn-r" onclick="testToken()">Testar Conexão</button>
+    </div>
+    <div class="ss">
+      <div class="ss-t">Sobre</div>
+      <div class="ss-h" style="margin:0">Hierarquia: Módulo → Submódulo → Tela<br>Cada projeto = 1 Gist secreto no GitHub.<br>Sync automático (debounce 1,5s).<br><br><strong>SpecBuilder v2.1</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- empty state -->
+  <div class="es" id="esEl">
+    <div class="es-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+    <h2>Nenhuma tela selecionada</h2>
+    <p>Abra um projeto, monte a estrutura na aba Estrutura e selecione uma <strong>Tela</strong>.</p>
+  </div>
+
+  <!-- SCREEN DETAIL -->
+  <div class="sd" id="sdEl">
+    <div class="dtop">
+      <div class="dpath" id="dPath"></div>
+      <div class="dtitle-row">
+        <input class="dtitle" id="dTitle" placeholder="Nome da tela..." oninput="updateTitle()">
+        <select class="ssel" id="dStatus" onchange="updateStatus()">
+          <option value="draft">📝 Rascunho</option>
+          <option value="progress">⚙️ Em desenvolvimento</option>
+          <option value="review">🔍 Em revisão</option>
+          <option value="done">✅ Concluído</option>
+        </select>
+      </div>
+      <div class="stabs" id="stabs">
+        <button class="stab on" onclick="switchSec(0)">1.Objetivo<span class="tn-badge" id="tn0"></span></button>
+        <button class="stab" onclick="switchSec(1)">2.Regras<span class="tn-badge" id="tn1"></span></button>
+        <button class="stab" onclick="switchSec(2)">3.Estrutura<span class="tn-badge" id="tn2"></span></button>
+        <button class="stab" onclick="switchSec(3)">4.Fluxo<span class="tn-badge" id="tn3"></span></button>
+        <button class="stab" onclick="switchSec(4)">5.Permissões<span class="tn-badge" id="tn4"></span></button>
+        <button class="stab" onclick="switchSec(5)">6.Integrações<span class="tn-badge" id="tn5"></span></button>
+        <button class="stab" onclick="switchSec(6)">7.Critérios<span class="tn-badge" id="tn6"></span></button>
+        <button class="stab" onclick="switchSec(7)" style="color:#003D6B;font-weight:700">⚡ Prompt IA</button>
+      </div>
     </div>
 
-    <!-- PROJECTS -->
-    <div class="pane active" id="pane-projects">
-      <div class="pane-hdr">
-        <span class="pane-hdr-label">Meus Projetos</span>
-        <button class="btn-r" onclick="openNewProject()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Novo
-        </button>
+    <div class="scontent">
+      <!-- 0 Objetivo -->
+      <div class="spane on" id="sp0">
+        <div class="fc">
+          <div class="fc-hdr">
+            <div class="fc-ico" style="background:rgba(0,61,107,.1);color:#003D6B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <span class="fc-lbl">Objetivo da Tela</span>
+            <span class="fc-guide">O que esta tela deve fazer?</span>
+          </div>
+          <textarea class="fc-ta" id="f0" placeholder="Descreva o propósito desta tela. O que o usuário consegue fazer aqui?" oninput="saveSection(0,this.value)"></textarea>
+          <div class="fc-acts">
+            <button class="btn-s ai" onclick="aiSection(0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
+            <button class="btn-s" onclick="expandSec(0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
+          </div>
+        </div>
       </div>
-      <div class="scroll-list" id="projectsList"></div>
-    </div>
-
-    <!-- TREE -->
-    <div class="pane" id="pane-tree">
-      <div class="pane-hdr">
-        <span class="pane-hdr-label" id="treePaneTitle">Estrutura</span>
-        <button class="btn-r" id="btnAddModule" onclick="openAddModal('module', null)" style="display:none">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>Módulo
-        </button>
+      <!-- 1 Regras -->
+      <div class="spane" id="sp1">
+        <div class="fc">
+          <div class="fc-hdr">
+            <div class="fc-ico" style="background:rgba(198,40,40,.1);color:#C62828"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+            <span class="fc-lbl">Regras de Negócio</span>
+            <span class="fc-guide">Quais regras o sistema deve respeitar?</span>
+          </div>
+          <textarea class="fc-ta" id="f1" placeholder="• CPF deve ser único&#10;• Menores precisam de responsável&#10;• Não excluir com movimentação vinculada" oninput="saveSection(1,this.value)"></textarea>
+          <div class="fc-acts">
+            <button class="btn-s ai" onclick="aiSection(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
+            <button class="btn-s" onclick="expandSec(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
+          </div>
+        </div>
       </div>
-      <div class="scroll-list" id="treeContainer">
-        <div class="list-empty">Selecione um projeto na aba <strong>Projetos</strong>.</div>
+      <!-- 2 Estrutura -->
+      <div class="spane" id="sp2">
+        <div class="fc">
+          <div class="fc-hdr">
+            <div class="fc-ico" style="background:rgba(0,61,107,.1);color:#003D6B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h7"/></svg></div>
+            <span class="fc-lbl">Estrutura da Tela</span>
+            <span class="fc-guide">Quais informações o usuário visualiza e preenche?</span>
+          </div>
+          <textarea class="fc-ta" id="f2" style="min-height:150px" placeholder="Dados Básicos&#10;• Nome, CPF, Data de Nascimento&#10;&#10;Contato&#10;• Telefone, E-mail&#10;&#10;Endereço&#10;• CEP, Rua, Número, Bairro, Cidade" oninput="saveSection(2,this.value)"></textarea>
+          <div class="fc-acts">
+            <button class="btn-s ai" onclick="aiSection(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
+            <button class="btn-s" onclick="expandSec(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
+          </div>
+        </div>
       </div>
-    </div>
-
-    <!-- SETTINGS -->
-    <div class="pane" id="pane-settings">
-      <div class="set-section">
-        <div class="set-title">GitHub Token</div>
-        <input class="set-input" id="settingsToken" type="password" placeholder="ghp_xxxxxxxxxxxx" oninput="saveSettings()">
-        <div class="set-hint">Crie em <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a> com escopo <code>gist</code>.</div>
-        <button class="btn-r" onclick="testToken()">Testar Conexão</button>
+      <!-- 3 Fluxo -->
+      <div class="spane" id="sp3">
+        <div class="fc">
+          <div class="fc-hdr">
+            <div class="fc-ico" style="background:rgba(180,83,9,.1);color:#B45309"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <span class="fc-lbl">Fluxo da Tela</span>
+            <span class="fc-guide">Qual o passo a passo de utilização?</span>
+          </div>
+          <textarea class="fc-ta" id="f3" placeholder="1. Usuário informa CPF&#10;2. Sistema verifica duplicidade&#10;3. Usuário preenche os dados&#10;4. Sistema valida e grava&#10;5. Sistema exibe confirmação" oninput="saveSection(3,this.value)"></textarea>
+          <div class="fc-acts">
+            <button class="btn-s ai" onclick="aiSection(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
+            <button class="btn-s" onclick="expandSec(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
+          </div>
+        </div>
       </div>
-      <div class="set-section">
-        <div class="set-title">Sobre</div>
-        <div class="set-hint" style="margin:0">Cada projeto = 1 Gist secreto no GitHub.<br>Sync automático (debounce 1,5s).<br>Hierarquia: Módulo → Submódulo → Tela.<br><br><strong>SpecBuilder v2.1</strong></div>
+      <!-- 4 Permissoes -->
+      <div class="spane" id="sp4">
+        <div class="fc">
+          <div class="fc-hdr">
+            <div class="fc-ico" style="background:rgba(21,101,192,.1);color:#1565C0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
+            <span class="fc-lbl">Permissões</span>
+            <span class="fc-guide">Quem pode fazer o quê?</span>
+          </div>
+          <textarea class="fc-ta" id="f4" placeholder="Administrador: Visualizar, Incluir, Alterar, Excluir&#10;Atendente: Visualizar, Incluir, Alterar&#10;Consulta: Apenas Visualizar" oninput="saveSection(4,this.value)"></textarea>
+          <div class="fc-acts">
+            <button class="btn-s ai" onclick="aiSection(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
+            <button class="btn-s" onclick="expandSec(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
+          </div>
+        </div>
+      </div>
+      <!-- 5 Integracoes -->
+      <div class="spane" id="sp5">
+        <div class="fc">
+          <div class="fc-hdr">
+            <div class="fc-ico" style="background:rgba(27,94,32,.1);color:#1B5E20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></div>
+            <span class="fc-lbl">Integrações</span>
+            <span class="fc-guide">Com quais sistemas esta tela se relaciona?</span>
+          </div>
+          <textarea class="fc-ta" id="f5" placeholder="• Módulo de Autenticação&#10;• Cadastro Único Municipal&#10;• API dos Correios (CEP)&#10;• Receita Federal (CPF)" oninput="saveSection(5,this.value)"></textarea>
+          <div class="fc-acts">
+            <button class="btn-s ai" onclick="aiSection(5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
+            <button class="btn-s" onclick="expandSec(5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
+          </div>
+        </div>
+      </div>
+      <!-- 6 Criterios -->
+      <div class="spane" id="sp6">
+        <div class="fc">
+          <div class="fc-hdr">
+            <div class="fc-ico" style="background:rgba(27,94,32,.1);color:#1B5E20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+            <span class="fc-lbl">Critérios de Aceitação</span>
+            <span class="fc-guide">Como sabemos que está correto?</span>
+          </div>
+          <textarea class="fc-ta" id="f6" style="min-height:150px" placeholder="Dado um CPF já cadastrado&#10;Quando o usuário tentar salvar&#10;Então o sistema deve bloquear e exibir erro.&#10;&#10;Dado um cadastro válido&#10;Quando salvar&#10;Então o sistema grava e exibe confirmação." oninput="saveSection(6,this.value)"></textarea>
+          <div class="fc-acts">
+            <button class="btn-s ai" onclick="aiSection(6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
+            <button class="btn-s" onclick="expandSec(6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
+          </div>
+        </div>
+      </div>
+      <!-- 7 Prompt IA -->
+      <div class="spane" id="sp7">
+        <div class="ptab on">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Ferramenta Alvo</div>
+            <div class="ptargets">
+              <button class="tchip on" onclick="selTarget(this,'Claude')">Claude</button>
+              <button class="tchip" onclick="selTarget(this,'Cursor')">Cursor</button>
+              <button class="tchip" onclick="selTarget(this,'Windsurf')">Windsurf</button>
+              <button class="tchip" onclick="selTarget(this,'Lovable')">Lovable</button>
+              <button class="tchip" onclick="selTarget(this,'Bolt')">Bolt</button>
+            </div>
+          </div>
+          <button class="gen-btn" onclick="generatePrompt()">&#9889; Gerar Prompt</button>
+          <div class="pout-wrap">
+            <div class="pout-hdr">
+              <span class="pout-hdr-t" id="poutTitle">Prompt gerado</span>
+              <button class="btn-s" style="padding:3px 9px;font-size:10px" onclick="copyPrompt()">Copiar</button>
+            </div>
+            <div class="pout" id="pout"><span class="pout-empty">Clique em "Gerar Prompt" para consolidar as 7 seções em um prompt otimizado.</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MAIN -->
-  <div class="main">
-    <div class="empty-state" id="emptyState">
-      <div class="es-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
-      <h2>Nenhuma tela selecionada</h2>
-      <p>Abra um projeto, monte a estrutura e selecione uma <strong>Tela</strong> para documentar.</p>
+  <!-- NODE INFO -->
+  <div class="ni" id="niEl">
+    <div class="ni-card">
+      <h3 id="niTitle"></h3>
+      <p id="niDesc"></p>
+      <div class="prog-row">
+        <div class="prog-bar"><div class="prog-fill" id="niProg" style="width:0%"></div></div>
+        <span class="prog-lbl" id="niProgLbl">0 / 0</span>
+      </div>
+      <div class="ni-acts" id="niActs"></div>
     </div>
-
-    <!-- SCREEN DETAIL -->
-    <div class="screen-detail" id="screenDetail">
-      <div class="detail-topbar">
-        <div class="detail-path" id="detailPath"></div>
-        <div class="detail-title-row">
-          <input class="detail-title-input" id="detailTitle" placeholder="Nome da tela..." oninput="updateNodeTitle()">
-          <select class="status-select" id="statusSelect" onchange="updateStatus()">
-            <option value="draft">📝 Rascunho</option>
-            <option value="progress">⚙️ Em desenvolvimento</option>
-            <option value="review">🔍 Em revisão</option>
-            <option value="done">✅ Concluído</option>
-          </select>
-        </div>
-        <!-- section tabs -->
-        <div class="sec-tabs" id="secTabs">
-          <button class="sec-tab active" onclick="switchSec(0)">1. Objetivo<span class="tab-num" id="tn0"></span></button>
-          <button class="sec-tab" onclick="switchSec(1)">2. Regras<span class="tab-num" id="tn1"></span></button>
-          <button class="sec-tab" onclick="switchSec(2)">3. Estrutura<span class="tab-num" id="tn2"></span></button>
-          <button class="sec-tab" onclick="switchSec(3)">4. Fluxo<span class="tab-num" id="tn3"></span></button>
-          <button class="sec-tab" onclick="switchSec(4)">5. Permissões<span class="tab-num" id="tn4"></span></button>
-          <button class="sec-tab" onclick="switchSec(5)">6. Integrações<span class="tab-num" id="tn5"></span></button>
-          <button class="sec-tab" onclick="switchSec(6)">7. Critérios<span class="tab-num" id="tn6"></span></button>
-          <button class="sec-tab" onclick="switchSec(7)" style="color:#003D6B;font-weight:700">⚡ Prompt IA</button>
-        </div>
-      </div>
-
-      <div class="sec-content">
-        <!-- SEC 0: Objetivo -->
-        <div class="sec-pane active" id="sec0">
-          <div class="sec-card">
-            <div class="sec-card-hdr">
-              <div class="sec-hdr-ico" style="background:rgba(0,61,107,.1);color:#003D6B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
-              <span class="sec-hdr-label">Objetivo da Tela</span>
-              <span class="sec-hdr-guide">O que esta tela deve fazer?</span>
-            </div>
-            <textarea class="sec-textarea" id="f0" placeholder="Descreva o propósito claro desta tela. O que o usuário consegue fazer aqui? Para que módulos este cadastro será utilizado?" oninput="saveSection(0,this.value)"></textarea>
-            <div class="sec-actions">
-              <button class="btn-sec ai" onclick="aiSection(0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
-              <button class="btn-sec" onclick="expandSec(0)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- SEC 1: Regras -->
-        <div class="sec-pane" id="sec1">
-          <div class="sec-card">
-            <div class="sec-card-hdr">
-              <div class="sec-hdr-ico" style="background:rgba(198,40,40,.1);color:#C62828"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-              <span class="sec-hdr-label">Regras de Negócio</span>
-              <span class="sec-hdr-guide">Quais regras o sistema deve respeitar?</span>
-            </div>
-            <textarea class="sec-textarea" id="f1" placeholder="• CPF deve ser único no sistema&#10;• Menores de idade necessitam de responsável&#10;• Não permitir exclusão com movimentação vinculada&#10;• Não permitir cadastro duplicado" oninput="saveSection(1,this.value)"></textarea>
-            <div class="sec-actions">
-              <button class="btn-sec ai" onclick="aiSection(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
-              <button class="btn-sec" onclick="expandSec(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- SEC 2: Estrutura -->
-        <div class="sec-pane" id="sec2">
-          <div class="sec-card">
-            <div class="sec-card-hdr">
-              <div class="sec-hdr-ico" style="background:rgba(0,61,107,.1);color:#003D6B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h7"/></svg></div>
-              <span class="sec-hdr-label">Estrutura da Tela</span>
-              <span class="sec-hdr-guide">Quais informações o usuário visualiza e preenche?</span>
-            </div>
-            <textarea class="sec-textarea" id="f2" style="min-height:160px" placeholder="Dados Básicos&#10;• Nome completo&#10;• CPF (másc. 000.000.000-00)&#10;• Data de Nascimento&#10;&#10;Contato&#10;• Telefone&#10;• E-mail&#10;&#10;Endereço&#10;• CEP → busca automática&#10;• Rua, Número, Bairro, Cidade" oninput="saveSection(2,this.value)"></textarea>
-            <div class="sec-actions">
-              <button class="btn-sec ai" onclick="aiSection(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
-              <button class="btn-sec" onclick="expandSec(2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- SEC 3: Fluxo -->
-        <div class="sec-pane" id="sec3">
-          <div class="sec-card">
-            <div class="sec-card-hdr">
-              <div class="sec-hdr-ico" style="background:rgba(180,83,9,.1);color:#B45309"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
-              <span class="sec-hdr-label">Fluxo da Tela</span>
-              <span class="sec-hdr-guide">Qual o passo a passo de utilização?</span>
-            </div>
-            <textarea class="sec-textarea" id="f3" placeholder="Fluxo Principal:&#10;1. Usuário informa o CPF&#10;2. Sistema verifica duplicidade&#10;3. Usuário preenche os dados&#10;4. Sistema valida as informações&#10;5. Sistema grava o cadastro&#10;6. Sistema exibe mensagem de sucesso&#10;&#10;Fluxo Alternativo (CPF duplicado):&#10;2a. Sistema exibe alerta e bloqueia o avanço" oninput="saveSection(3,this.value)"></textarea>
-            <div class="sec-actions">
-              <button class="btn-sec ai" onclick="aiSection(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
-              <button class="btn-sec" onclick="expandSec(3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- SEC 4: Permissões -->
-        <div class="sec-pane" id="sec4">
-          <div class="sec-card">
-            <div class="sec-card-hdr">
-              <div class="sec-hdr-ico" style="background:rgba(21,101,192,.1);color:#1565C0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg></div>
-              <span class="sec-hdr-label">Permissões</span>
-              <span class="sec-hdr-guide">Quem pode fazer o quê?</span>
-            </div>
-            <textarea class="sec-textarea" id="f4" placeholder="Administrador: Visualizar, Incluir, Alterar, Excluir&#10;Atendente: Visualizar, Incluir, Alterar&#10;Consulta: Apenas Visualizar" oninput="saveSection(4,this.value)"></textarea>
-            <div class="sec-actions">
-              <button class="btn-sec ai" onclick="aiSection(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
-              <button class="btn-sec" onclick="expandSec(4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- SEC 5: Integrações -->
-        <div class="sec-pane" id="sec5">
-          <div class="sec-card">
-            <div class="sec-card-hdr">
-              <div class="sec-hdr-ico" style="background:rgba(27,94,32,.1);color:#1B5E20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg></div>
-              <span class="sec-hdr-label">Integrações</span>
-              <span class="sec-hdr-guide">Com quais sistemas ou módulos esta tela se relaciona?</span>
-            </div>
-            <textarea class="sec-textarea" id="f5" placeholder="• Módulo de Autenticação (login/perfis)&#10;• Cadastro Único Municipal&#10;• API dos Correios (busca CEP)&#10;• Receita Federal (validação CPF)&#10;• Sistema de Notificações" oninput="saveSection(5,this.value)"></textarea>
-            <div class="sec-actions">
-              <button class="btn-sec ai" onclick="aiSection(5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
-              <button class="btn-sec" onclick="expandSec(5)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- SEC 6: Critérios -->
-        <div class="sec-pane" id="sec6">
-          <div class="sec-card">
-            <div class="sec-card-hdr">
-              <div class="sec-hdr-ico" style="background:rgba(27,94,32,.1);color:#1B5E20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
-              <span class="sec-hdr-label">Critérios de Aceitação</span>
-              <span class="sec-hdr-guide">Como sabemos que a funcionalidade está correta?</span>
-            </div>
-            <textarea class="sec-textarea" id="f6" style="min-height:160px" placeholder="Dado um CPF já cadastrado&#10;Quando o usuário tentar salvar&#10;Então o sistema deve impedir a gravação e exibir mensagem de erro.&#10;&#10;Dado um cadastro válido&#10;Quando o usuário clicar em Salvar&#10;Então o sistema deve gravar e exibir confirmação de sucesso." oninput="saveSection(6,this.value)"></textarea>
-            <div class="sec-actions">
-              <button class="btn-sec ai" onclick="aiSection(6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>Melhorar com IA</button>
-              <button class="btn-sec" onclick="expandSec(6)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>Expandir</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- SEC 7: PROMPT IA -->
-        <div class="sec-pane" id="sec7">
-          <div class="prompt-panel active" style="padding:0">
-            <div style="margin-bottom:12px">
-              <div style="font-size:11px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">Ferramenta Alvo</div>
-              <div class="prompt-targets" id="promptTargets">
-                <button class="target-chip selected" onclick="selectTarget(this,'Claude')">Claude</button>
-                <button class="target-chip" onclick="selectTarget(this,'Cursor')">Cursor</button>
-                <button class="target-chip" onclick="selectTarget(this,'Windsurf')">Windsurf</button>
-                <button class="target-chip" onclick="selectTarget(this,'Lovable')">Lovable</button>
-                <button class="target-chip" onclick="selectTarget(this,'Bolt')">Bolt</button>
-              </div>
-            </div>
-            <button class="prompt-generate-btn" onclick="generatePrompt()">⚡ Gerar Prompt</button>
-            <div class="prompt-output-wrap" style="margin-top:12px">
-              <div class="prompt-output-hdr">
-                <span class="prompt-output-hdr-title" id="promptOutputTitle">Prompt gerado</span>
-                <button class="btn-sec" onclick="copyPrompt()" style="padding:3px 9px;font-size:10px">Copiar</button>
-              </div>
-              <div class="prompt-output" id="promptOutput"><span class="prompt-empty">Clique em "Gerar Prompt" para consolidar as 7 seções desta tela em um prompt otimizado.</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div><!-- /screen-detail -->
-
-    <!-- NODE INFO (modules/submodules) -->
-    <div class="node-info" id="nodeInfo">
-      <div class="ni-card">
-        <h3 id="niTitle">Módulo</h3>
-        <p id="niDesc"></p>
-        <div class="progress-row">
-          <div class="progress-bar"><div class="progress-fill" id="niProgress" style="width:0%"></div></div>
-          <span class="progress-label" id="niProgressLabel">0 / 0 telas</span>
-        </div>
-        <div class="ni-actions" id="niActions"></div>
-      </div>
-    </div>
-
-  </div><!-- /main -->
-</div><!-- /workspace -->
+  </div>
+</div>
+</div>
 
 <!-- TOAST -->
-<div class="toast-wrap" id="toastWrap"></div>
+<div class="tw" id="tw"></div>
 
-<!-- MODAL: add node -->
-<div class="modal-overlay" id="modalAdd">
-  <div class="modal">
-    <div class="modal-title"><span id="mAddTitle">Novo Item</span><button class="modal-x" onclick="closeModalAdd()">✕</button></div>
-    <div class="modal-body">
-      <div class="modal-sub" id="mAddSub"></div>
-      <label class="modal-lbl">Nome</label>
-      <input class="modal-inp" id="mAddName" placeholder="Nome do item..." onkeydown="if(event.key==='Enter')confirmAdd()">
-      <div id="mAddTypeSection">
-        <label class="modal-lbl">Tipo</label>
-        <div class="modal-type-grid" id="mAddTypeGrid"></div>
+<!-- MODAL add node -->
+<div class="mo" id="moAdd">
+  <div class="md">
+    <div class="md-t"><span id="moAddT">Novo</span><button class="md-x" onclick="closeMoAdd()">&#x2715;</button></div>
+    <div class="md-b">
+      <div class="md-sub" id="moAddSub"></div>
+      <label class="md-lbl">Nome</label>
+      <input class="md-inp" id="moAddName" placeholder="Nome..." onkeydown="if(event.key==='Enter')confirmAdd()">
+      <div id="moAddTypeSec" style="display:none">
+        <label class="md-lbl">Tipo</label>
+        <div class="md-tg" id="moAddTG"></div>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn-m cancel" onclick="closeModalAdd()">Cancelar</button>
+    <div class="md-f">
+      <button class="btn-m c" onclick="closeMoAdd()">Cancelar</button>
       <button class="btn-m ok" onclick="confirmAdd()">Adicionar</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: new project -->
-<div class="modal-overlay" id="modalNewProj">
-  <div class="modal wide">
-    <div class="modal-title"><span>Novo Projeto</span><button class="modal-x" onclick="document.getElementById('modalNewProj').classList.remove('open')">✕</button></div>
-    <div class="modal-body">
-      <div class="modal-sub">Um Gist secreto será criado no GitHub para armazenar este projeto.</div>
-      <label class="modal-lbl">Nome do Projeto *</label>
-      <input class="modal-inp" id="npName" placeholder="Ex: GOVEXIS — ERP Municipal" onkeydown="if(event.key==='Enter')confirmNewProj()">
-      <label class="modal-lbl">Descrição</label>
-      <input class="modal-inp" id="npDesc" placeholder="Breve descrição...">
-      <label class="modal-lbl">Stack Técnica</label>
-      <input class="modal-inp" id="npStack" placeholder="Ex: PHP 8.2 + MySQL + Bootstrap 5 / Next.js + Prisma + PostgreSQL">
+<!-- MODAL new project -->
+<div class="mo" id="moNewProj">
+  <div class="md w">
+    <div class="md-t"><span>Novo Projeto</span><button class="md-x" onclick="closeM('moNewProj')">&#x2715;</button></div>
+    <div class="md-b">
+      <div class="md-sub">Um Gist secreto será criado no GitHub para este projeto.</div>
+      <label class="md-lbl">Nome *</label>
+      <input class="md-inp" id="npName" placeholder="Ex: GOVEXIS — ERP Municipal" onkeydown="if(event.key==='Enter')confirmNewProj()">
+      <label class="md-lbl">Descrição</label>
+      <input class="md-inp" id="npDesc" placeholder="Breve descrição...">
+      <label class="md-lbl">Stack Técnica</label>
+      <input class="md-inp" id="npStack" placeholder="Ex: PHP 8.2 + MySQL + Bootstrap 5">
     </div>
-    <div class="modal-footer">
-      <button class="btn-m cancel" onclick="document.getElementById('modalNewProj').classList.remove('open')">Cancelar</button>
-      <button class="btn-m ok" id="btnNpOk" onclick="confirmNewProj()">Criar Projeto</button>
+    <div class="md-f">
+      <button class="btn-m c" onclick="closeM('moNewProj')">Cancelar</button>
+      <button class="btn-m ok" id="npOkBtn" onclick="confirmNewProj()">Criar Projeto</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: export -->
-<div class="modal-overlay" id="modalExport">
-  <div class="modal xl">
-    <div class="modal-title"><span id="exportTitle">Exportar</span><button class="modal-x" onclick="document.getElementById('modalExport').classList.remove('open')">✕</button></div>
-    <div class="modal-body"><div class="exp-code" id="exportCode"></div></div>
-    <div class="modal-footer">
-      <button class="btn-m cancel" onclick="document.getElementById('modalExport').classList.remove('open')">Fechar</button>
+<!-- MODAL export -->
+<div class="mo" id="moExport">
+  <div class="md xl">
+    <div class="md-t"><span id="expTitle">Exportar</span><button class="md-x" onclick="closeM('moExport')">&#x2715;</button></div>
+    <div class="md-b"><div class="exp-code" id="expCode"></div></div>
+    <div class="md-f">
+      <button class="btn-m c" onclick="closeM('moExport')">Fechar</button>
       <button class="btn-m ok" onclick="copyExport()">Copiar</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: expand section -->
-<div class="modal-overlay" id="modalExpand">
-  <div class="modal xl">
-    <div class="modal-title"><span id="expandTitle">Seção</span><button class="modal-x" onclick="document.getElementById('modalExpand').classList.remove('open')">✕</button></div>
-    <div class="modal-body" style="padding-bottom:6px">
-      <textarea class="modal-inp" id="expandTA" style="min-height:340px;resize:vertical;font-size:13px;line-height:1.75;margin:0" oninput="syncExpandBack()"></textarea>
+<!-- MODAL expand -->
+<div class="mo" id="moExpand">
+  <div class="md xl">
+    <div class="md-t"><span id="expSecTitle">Seção</span><button class="md-x" onclick="closeM('moExpand')">&#x2715;</button></div>
+    <div class="md-b" style="padding-bottom:6px">
+      <textarea class="md-inp" id="expTA" style="min-height:340px;resize:vertical;font-size:13px;line-height:1.75;margin:0" oninput="syncExpand()"></textarea>
     </div>
-    <div class="modal-footer">
-      <button class="btn-m cancel" onclick="document.getElementById('modalExpand').classList.remove('open')">Fechar</button>
-    </div>
+    <div class="md-f"><button class="btn-m c" onclick="closeM('moExpand')">Fechar</button></div>
   </div>
 </div>
 
 <script>
-// ══════════ CONSTANTS ══════════
-const LS_SETTINGS = 'sb_settings_v21';
-const LS_PROJECTS = 'sb_projects_v21';
-const SEC_KEYS = ['objetivo','regras','estrutura','fluxo','permissoes','integracoes','criterios'];
-const SEC_LABELS = ['Objetivo da Tela','Regras de Negócio','Estrutura da Tela','Fluxo da Tela','Permissões','Integrações','Critérios de Aceitação'];
+// ── CONSTANTS ──
+const LS_S='sb_set_v21', LS_P='sb_proj_v21';
+const SKEYS=['objetivo','regras','estrutura','fluxo','permissoes','integracoes','criterios'];
+const SLBLS=['Objetivo da Tela','Regras de Negócio','Estrutura da Tela','Fluxo da Tela','Permissões','Integrações','Critérios de Aceitação'];
 
-// ══════════ STATE ══════════
-let settings = { token: '' };
-let projects = [];
-let curProjId = null;
-let curSecIdx = 0;
-let expandSecIdx = -1;
-let promptTarget = 'Claude';
-let _syncTimer = null;
+// ── STATE ──
+let cfg={token:''}, projs=[], curId=null, curSec=0, expSecIdx=-1, pTarget='Claude', _stimer=null;
 
-// ══════════ INIT ══════════
-function loadAll() {
-  try { settings = JSON.parse(localStorage.getItem(LS_SETTINGS)) || { token: '' }; } catch(e) {}
-  try { projects = JSON.parse(localStorage.getItem(LS_PROJECTS)) || []; } catch(e) {}
-}
-function saveAll() {
-  localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
-  localStorage.setItem(LS_PROJECTS, JSON.stringify(projects));
-}
-loadAll();
-document.getElementById('settingsToken').value = settings.token || '';
-renderProjects();
-renderTree();
-renderMain();
-setSyncUI('offline','Sem Gist');
+// ── BOOT ──
+try{cfg=JSON.parse(localStorage.getItem(LS_S))||{token:''};}catch(e){}
+try{projs=JSON.parse(localStorage.getItem(LS_P))||[];}catch(e){}
+document.getElementById('cfgToken').value=cfg.token||'';
+renderProjs(); renderTree(); renderMain();
+setSyncUI('off','Sem Gist');
 
-// ══════════ TABS ══════════
-function switchTab(t) {
-  ['projects','tree','settings'].forEach(x => {
-    document.getElementById('tab-'+x).classList.toggle('active', x===t);
-    document.getElementById('pane-'+x).classList.toggle('active', x===t);
+// ── HELPERS ──
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function saveAll(){localStorage.setItem(LS_S,JSON.stringify(cfg));localStorage.setItem(LS_P,JSON.stringify(projs));}
+function cp(){return projs.find(p=>p.id===curId)||null;}
+function cn(){var p=cp();return p?p.nodes.find(n=>n.id===p._sel)||null:null;}
+
+// ── TABS ──
+function switchTab(t){
+  ['proj','tree','cfg'].forEach(x=>{
+    document.getElementById('tb-'+x).classList.toggle('on',x===t);
+    document.getElementById('pn-'+x).classList.toggle('on',x===t);
   });
 }
 
-// ══════════ SETTINGS ══════════
-function saveSettings() { settings.token = document.getElementById('settingsToken').value.trim(); saveAll(); }
-async function testToken() {
-  if (!settings.token) { toast('Insira um token.','error'); return; }
-  setSyncUI('syncing','Testando...');
-  try { const r = await ghGet('https://api.github.com/user'); setSyncUI('ok','OK — '+r.login); toast('Conectado como @'+r.login,'success'); }
-  catch(e) { setSyncUI('error','Token inválido'); toast('Token inválido ou sem permissão gist.','error'); }
+// ── SETTINGS ──
+function saveSettings(){cfg.token=document.getElementById('cfgToken').value.trim();saveAll();}
+async function testToken(){
+  if(!cfg.token){toast('Insira um token.','err');return;}
+  setSyncUI('spin','Testando...');
+  try{var r=await gh('GET','https://api.github.com/user');setSyncUI('ok','OK — '+r.login);toast('Conectado como @'+r.login,'ok');}
+  catch(e){setSyncUI('err','Token inválido');toast('Token inválido.','err');}
 }
 
-// ══════════ GITHUB ══════════
-async function ghReq(method, url, body) {
-  const r = await fetch(url, { method, headers: { Authorization: 'token '+settings.token, 'Content-Type':'application/json' }, body: body ? JSON.stringify(body) : undefined });
-  if (!r.ok) throw new Error('GitHub '+r.status);
-  if (r.status === 204) return null;
+// ── GITHUB ──
+async function gh(method,url,body){
+  var r=await fetch(url,{method,headers:{Authorization:'token '+cfg.token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok)throw new Error('GitHub '+r.status);
+  if(r.status===204)return null;
   return r.json();
 }
-const ghGet = url => ghReq('GET', url);
-const ghPost = (url, b) => ghReq('POST', url, b);
-const ghPatch = (url, b) => ghReq('PATCH', url, b);
+function p2json(p){return JSON.stringify({name:p.name,desc:p.desc,stack:p.stack||'',nodes:p.nodes},null,2);}
+async function createGist(p){var g=await gh('POST','https://api.github.com/gists',{description:'SpecBuilder: '+p.name,public:false,files:{'spec.json':{content:p2json(p)}}});return g.id;}
+async function updateGist(id,p){await gh('PATCH','https://api.github.com/gists/'+id,{files:{'spec.json':{content:p2json(p)}}});}
+async function loadGist(id){var g=await gh('GET','https://api.github.com/gists/'+id);return JSON.parse(g.files['spec.json'].content);}
+async function delGist(id){await fetch('https://api.github.com/gists/'+id,{method:'DELETE',headers:{Authorization:'token '+cfg.token}});}
 
-function projToGist(proj) {
-  return JSON.stringify({ name: proj.name, desc: proj.desc, stack: proj.stack||'', nodes: proj.nodes }, null, 2);
+// ── SYNC ──
+function schedSync(){if(_stimer)clearTimeout(_stimer);setSyncUI('spin','Aguardando...');_stimer=setTimeout(doSync,1500);}
+async function doSync(){
+  var p=cp();if(!p)return;
+  if(!cfg.token){setSyncUI('off','Sem token');return;}
+  setSyncUI('spin','Salvando...');
+  try{
+    if(p.gistId)await updateGist(p.gistId,p);
+    else{p.gistId=await createGist(p);}
+    p.updatedAt=new Date().toISOString();saveAll();renderProjs();setSyncUI('ok','Salvo ✓');
+  }catch(e){setSyncUI('err','Erro ao salvar');toast('Erro Gist: '+e.message,'err');}
 }
-
-async function createGist(proj) {
-  const g = await ghPost('https://api.github.com/gists', {
-    description: 'SpecBuilder: ' + proj.name,
-    public: false,
-    files: { 'spec.json': { content: projToGist(proj) } }
-  });
-  return g.id;
-}
-async function updateGist(gistId, proj) {
-  await ghPatch('https://api.github.com/gists/'+gistId, { files: { 'spec.json': { content: projToGist(proj) } } });
-}
-async function loadGist(gistId) {
-  const g = await ghGet('https://api.github.com/gists/'+gistId);
-  return JSON.parse(g.files['spec.json'].content);
-}
-async function deleteGist(gistId) {
-  await fetch('https://api.github.com/gists/'+gistId, { method:'DELETE', headers:{ Authorization:'token '+settings.token } });
+function setSyncUI(state,txt){
+  var d=document.getElementById('syncDot'),t=document.getElementById('syncTxt');
+  d.className='sync-dot'+(state==='ok'?'':state==='spin'?' spin':state==='err'?' err':' off');
+  t.textContent=txt;
 }
 
-// ══════════ SYNC ══════════
-function scheduleSync() {
-  if (_syncTimer) clearTimeout(_syncTimer);
-  setSyncUI('syncing','Aguardando...');
-  _syncTimer = setTimeout(syncNow, 1500);
-}
-async function syncNow() {
-  const p = curProj(); if (!p) return;
-  if (!settings.token) { setSyncUI('offline','Sem token'); return; }
-  setSyncUI('syncing','Salvando...');
-  try {
-    if (p.gistId) await updateGist(p.gistId, p);
-    else { p.gistId = await createGist(p); }
-    p.updatedAt = new Date().toISOString();
-    saveAll(); renderProjects();
-    setSyncUI('ok','Salvo ✓');
-  } catch(e) { setSyncUI('error','Erro ao salvar'); toast('Erro Gist: '+e.message,'error'); }
-}
-function setSyncUI(state, text) {
-  const d = document.getElementById('syncDot'), t = document.getElementById('syncText');
-  d.className = 'sync-dot' + (state==='ok'?'':state==='syncing'?' syncing':state==='error'?' error':' offline');
-  t.textContent = text;
-}
-
-// ══════════ PROJECTS ══════════
-function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,5); }
-function curProj() { return projects.find(p=>p.id===curProjId)||null; }
-function curNode() { const p=curProj(); if(!p)return null; return p.nodes.find(n=>n.id===p._sel)||null; }
-
-function renderProjects() {
-  const el = document.getElementById('projectsList');
-  if (!projects.length) { el.innerHTML='<div class="list-empty">Nenhum projeto.<br>Clique em <strong>Novo</strong> para começar.</div>'; return; }
-  el.innerHTML = '';
-  projects.forEach(proj => {
-    const screens = (proj.nodes||[]).filter(n=>n.type==='screen');
-    const done = screens.filter(n=>n.status==='done').length;
-    const d = document.createElement('div');
-    d.className = 'proj-item' + (proj.id===curProjId?' active':'');
-    d.innerHTML = `
-      <div class="proj-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg></div>
-      <div class="proj-info">
-        <div class="proj-name">${escH(proj.name)}</div>
-        <div class="proj-sub">${proj.stack ? escH(proj.stack.slice(0,40)) : (proj.gistId ? proj.gistId.slice(0,16)+'…' : 'Não sincronizado')} · ${done}/${screens.length} telas</div>
-      </div>
-      <div class="proj-acts">
-        <button class="proj-act-btn" title="Recarregar do Gist" onclick="reloadProj('${proj.id}',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></button>
-        <button class="proj-act-btn danger" title="Excluir" onclick="deleteProj('${proj.id}',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>
-      </div>`;
-    d.addEventListener('click', () => openProj(proj.id));
+// ── PROJECTS ──
+function renderProjs(){
+  var el=document.getElementById('projList');
+  if(!projs.length){el.innerHTML='<div class="sl-empty">Nenhum projeto.<br>Clique em <strong>Novo</strong>.</div>';return;}
+  el.innerHTML='';
+  projs.forEach(function(p){
+    var scrs=(p.nodes||[]).filter(function(n){return n.type==='screen';});
+    var done=scrs.filter(function(n){return n.status==='done';}).length;
+    var d=document.createElement('div');
+    d.className='pi'+(p.id===curId?' on':'');
+    d.innerHTML='<div class="pi-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg></div>'
+      +'<div class="pi-info"><div class="pi-name">'+esc(p.name)+'</div>'
+      +'<div class="pi-sub">'+(p.stack?esc(p.stack.slice(0,36)):(p.gistId?p.gistId.slice(0,16)+'…':'Não sincronizado'))+' · '+done+'/'+scrs.length+' telas</div></div>'
+      +'<div class="pi-acts">'
+      +'<button class="pi-ab" title="Recarregar" onclick="reloadProj(\''+p.id+'\',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg></button>'
+      +'<button class="pi-ab d" title="Excluir" onclick="delProj(\''+p.id+'\',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></button>'
+      +'</div>';
+    d.addEventListener('click',function(){openProj(p.id);});
     el.appendChild(d);
   });
 }
 
-function openProj(id) {
-  curProjId = id;
-  const p = curProj();
-  const tp = document.getElementById('topbarProject');
-  tp.textContent = p.name; tp.classList.remove('none');
-  document.getElementById('treePaneTitle').textContent = p.name;
-  document.getElementById('btnAddModule').style.display = '';
-  p._sel = null;
-  switchTab('tree');
-  renderProjects(); renderTree(); renderMain();
-  setSyncUI(p.gistId?'ok':'offline', p.gistId?'Gist vinculado':'Sem Gist');
+function openProj(id){
+  curId=id;var p=cp();
+  var tp=document.getElementById('tProj');tp.textContent=p.name;tp.classList.remove('none');
+  document.getElementById('treeTitle').textContent=p.name;
+  document.getElementById('btnAddMod').style.display='';
+  if(!p._sel)p._sel=null;
+  switchTab('tree');renderProjs();renderTree();renderMain();
+  setSyncUI(p.gistId?'ok':'off',p.gistId?'Gist vinculado':'Sem Gist');
 }
 
-function openNewProject() {
-  if (!settings.token) { toast('Configure o GitHub Token na aba Config.','error'); switchTab('settings'); return; }
-  ['npName','npDesc','npStack'].forEach(id => document.getElementById(id).value='');
-  document.getElementById('modalNewProj').classList.add('open');
-  setTimeout(()=>document.getElementById('npName').focus(),80);
+function openNewProj(){
+  if(!cfg.token){toast('Configure o Token na aba Config.','err');switchTab('cfg');return;}
+  ['npName','npDesc','npStack'].forEach(function(i){document.getElementById(i).value='';});
+  openM('moNewProj');setTimeout(function(){document.getElementById('npName').focus();},80);
 }
 
-async function confirmNewProj() {
-  const name = document.getElementById('npName').value.trim();
-  if (!name) { document.getElementById('npName').focus(); return; }
-  const btn = document.getElementById('btnNpOk');
-  btn.textContent='Criando...'; btn.disabled=true;
-  try {
-    const proj = { id:uid(), name, desc:document.getElementById('npDesc').value.trim(), stack:document.getElementById('npStack').value.trim(), gistId:null, nodes:[], _sel:null, updatedAt:null };
-    proj.gistId = await createGist(proj);
-    proj.updatedAt = new Date().toISOString();
-    projects.push(proj); saveAll();
-    document.getElementById('modalNewProj').classList.remove('open');
-    toast('Projeto "'+name+'" criado!','success');
-    openProj(proj.id);
-  } catch(e) { toast('Erro ao criar Gist: '+e.message,'error'); }
-  finally { btn.textContent='Criar Projeto'; btn.disabled=false; }
+async function confirmNewProj(){
+  var name=document.getElementById('npName').value.trim();
+  if(!name){document.getElementById('npName').focus();return;}
+  var btn=document.getElementById('npOkBtn');btn.textContent='Criando...';btn.disabled=true;
+  try{
+    var p={id:uid(),name:name,desc:document.getElementById('npDesc').value.trim(),stack:document.getElementById('npStack').value.trim(),gistId:null,nodes:[],_sel:null,updatedAt:null};
+    p.gistId=await createGist(p);p.updatedAt=new Date().toISOString();
+    projs.push(p);saveAll();closeM('moNewProj');toast('Projeto "'+name+'" criado!','ok');openProj(p.id);
+  }catch(e){toast('Erro: '+e.message,'err');}
+  finally{btn.textContent='Criar Projeto';btn.disabled=false;}
 }
 
-async function reloadProj(id, e) {
-  e.stopPropagation();
-  const p = projects.find(x=>x.id===id);
-  if (!p?.gistId) { toast('Sem Gist vinculado.','error'); return; }
-  setSyncUI('syncing','Recarregando...');
-  try {
-    const data = await loadGist(p.gistId);
-    p.name=data.name||p.name; p.desc=data.desc||p.desc; p.stack=data.stack||p.stack; p.nodes=data.nodes||[];
-    saveAll();
-    if (curProjId===id) { renderTree(); renderMain(); }
-    renderProjects(); setSyncUI('ok','Recarregado'); toast('Recarregado do Gist.','success');
-  } catch(e) { setSyncUI('error','Erro'); toast('Erro ao carregar: '+e.message,'error'); }
+async function reloadProj(id,e){
+  e.stopPropagation();var p=projs.find(function(x){return x.id===id;});
+  if(!p||!p.gistId){toast('Sem Gist.','err');return;}
+  setSyncUI('spin','Recarregando...');
+  try{
+    var d=await loadGist(p.gistId);
+    p.name=d.name||p.name;p.desc=d.desc||p.desc;p.stack=d.stack||p.stack;p.nodes=d.nodes||[];
+    saveAll();if(curId===id){renderTree();renderMain();}renderProjs();setSyncUI('ok','Recarregado');toast('Recarregado.','ok');
+  }catch(e){setSyncUI('err','Erro');toast('Erro: '+e.message,'err');}
 }
 
-async function deleteProj(id, e) {
-  e.stopPropagation();
-  const p = projects.find(x=>x.id===id);
-  if (!p || !confirm('Excluir "'+p.name+'"?\nO Gist também será deletado.')) return;
-  try {
-    if (p.gistId && settings.token) await deleteGist(p.gistId);
-    projects = projects.filter(x=>x.id!==id);
-    if (curProjId===id) { curProjId=null; document.getElementById('topbarProject').textContent='Nenhum projeto aberto'; document.getElementById('topbarProject').classList.add('none'); document.getElementById('btnAddModule').style.display='none'; renderTree(); renderMain(); setSyncUI('offline','Sem Gist'); }
-    saveAll(); renderProjects(); toast('Projeto excluído.','info');
-  } catch(e) { toast('Erro: '+e.message,'error'); }
+async function delProj(id,e){
+  e.stopPropagation();var p=projs.find(function(x){return x.id===id;});
+  if(!p||!confirm('Excluir "'+p.name+'"?\nO Gist também será deletado.'))return;
+  try{
+    if(p.gistId&&cfg.token)await delGist(p.gistId);
+    projs=projs.filter(function(x){return x.id!==id;});
+    if(curId===id){curId=null;var tp=document.getElementById('tProj');tp.textContent='Nenhum projeto aberto';tp.classList.add('none');document.getElementById('btnAddMod').style.display='none';renderTree();renderMain();setSyncUI('off','Sem Gist');}
+    saveAll();renderProjs();toast('Excluído.','info');
+  }catch(e){toast('Erro: '+e.message,'err');}
 }
 
-// ══════════ TREE ══════════
-function nodes() { return curProj()?.nodes||[]; }
-function getChildren(parentId) { return nodes().filter(n=>n.parentId===(parentId||null)); }
-function getNode(id) { return nodes().find(n=>n.id===id); }
-function getAncestors(id) {
-  const res=[]; let n=getNode(id);
-  while(n?.parentId) { n=getNode(n.parentId); if(n) res.unshift(n); }
-  return res;
-}
-function nodePath(id) { return [...getAncestors(id),getNode(id)].filter(Boolean).map(n=>n.name).join(' › '); }
+// ── TREE ──
+function ns(){return cp()?cp().nodes:[];}
+function getKids(pid){return ns().filter(function(n){return n.parentId===(pid||null);});}
+function getN(id){return ns().find(function(n){return n.id===id;});}
+function ancestors(id){var res=[],n=getN(id);while(n&&n.parentId){n=getN(n.parentId);if(n)res.unshift(n);}return res;}
+function npath(id){return ancestors(id).concat([getN(id)]).filter(Boolean).map(function(n){return n.name;}).join(' › ');}
 
-const TYPE_CFG = {
-  module:  { label:'Módulo',   bc:'b-mod', color:'#003D6B', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>` },
-  submodule:{ label:'Submódulo',bc:'b-sub', color:'#005A8E', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>` },
-  screen:  { label:'Tela',     bc:'b-scr', color:'#1B5E20', icon:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>` }
+var TCFG={
+  module:{label:'Módulo',bc:'b-mod',color:'#003D6B',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>'},
+  submodule:{label:'Submódulo',bc:'b-sub',color:'#005A8E',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>'},
+  screen:{label:'Tela',bc:'b-scr',color:'#1B5E20',icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>'}
 };
-const STATUS_DOT = { draft:'sd-draft', progress:'sd-progress', review:'sd-review', done:'sd-done' };
+var SDOT={draft:'sd-draft',progress:'sd-progress',review:'sd-review',done:'sd-done'};
 
-function renderTree() {
-  const el = document.getElementById('treeContainer');
-  const p = curProj();
-  if (!p) { el.innerHTML='<div class="list-empty">Selecione um projeto.</div>'; return; }
-  const roots = getChildren(null);
-  if (!roots.length) { el.innerHTML='<div class="list-empty">Nenhum módulo.<br>Clique em <strong>+ Módulo</strong>.</div>'; return; }
+function renderTree(){
+  var el=document.getElementById('treeEl'),p=cp();
+  if(!p){el.innerHTML='<div class="sl-empty">Selecione um projeto.</div>';return;}
+  var roots=getKids(null);
+  if(!roots.length){el.innerHTML='<div class="sl-empty">Nenhum módulo.<br>Clique em <strong>+ Módulo</strong>.</div>';return;}
   el.innerHTML='';
-  roots.forEach((n,i) => el.appendChild(buildTreeNode(n,[],i===roots.length-1)));
+  roots.forEach(function(n,i){el.appendChild(buildNode(n,[],i===roots.length-1));});
 }
 
-function buildTreeNode(node, indentLevels, isLast) {
-  const div = document.createElement('div');
-  div.className='tree-node';
-  const children = getChildren(node.id);
-  const hasKids = children.length>0;
-  const isOpen = node.open!==false;
-  const isSel = curProj()?._sel===node.id;
-  const cfg = TYPE_CFG[node.type]||TYPE_CFG.module;
-
-  let indent='';
-  indentLevels.forEach((pLast,idx)=>{
-    if(idx===indentLevels.length-1) indent+=`<div class="ti-unit ${isLast?'lc':''} hl"></div>`;
-    else indent+=`<div class="ti-unit ${pLast?'lc':''}"></div>`;
+function buildNode(node,levels,isLast){
+  var div=document.createElement('div');div.className='tn';
+  var kids=getKids(node.id),hasKids=kids.length>0,isOpen=node.open!==false,isSel=cp()&&cp()._sel===node.id;
+  var cfg=TCFG[node.type]||TCFG.module;
+  var ind='';
+  levels.forEach(function(pL,idx){
+    if(idx===levels.length-1)ind+='<div class="tiu '+(isLast?'lc':'')+' hl"></div>';
+    else ind+='<div class="tiu"></div>';
   });
-
-  const tog = hasKids
-    ? `<div class="tree-tog ${isOpen?'open':''}" onclick="togNode('${node.id}',event)">▶</div>`
-    : `<div class="tree-tog-ph"></div>`;
-
-  const statusDot = node.type==='screen'
-    ? `<div class="tree-status-dot ${STATUS_DOT[node.status||'draft']}"></div>` : '';
-
-  let acts='';
+  var tog=hasKids?'<div class="ttog'+(isOpen?' op':'')+'" onclick="togN(\''+node.id+'\',event)">&#9658;</div>':'<div class="ttog-ph"></div>';
+  var sdot=node.type==='screen'?'<div class="tsdot '+(SDOT[node.status||'draft'])+'"></div>':'';
+  var acts='';
   if(node.type!=='screen'){
-    acts+=`<button class="t-act-btn" title="${node.type==='module'?'Add Submódulo':'Add Tela'}" onclick="openAddModal('${node.type==='module'?'submodule':'screen'}','${node.id}',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>`;
-    if(node.type==='module') acts+=`<button class="t-act-btn" title="Add Tela direto" onclick="openAddModal('screen','${node.id}',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>`;
+    var childType=node.type==='module'?'submodule':'screen';
+    acts+='<button class="tab" title="Adicionar" onclick="openAddModal(\''+childType+'\',\''+node.id+'\',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg></button>';
+    if(node.type==='module')acts+='<button class="tab" title="Add Tela" onclick="openAddModal(\'screen\',\''+node.id+'\',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button>';
   }
-  acts+=`<button class="t-act-btn danger" title="Remover" onclick="removeNode('${node.id}',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`;
-
-  div.innerHTML=`
-    <div class="tree-row">
-      <div class="tree-inner ${isSel?'active':''}" onclick="selNode('${node.id}')">
-        <div class="tree-indent">${indent}</div>
-        ${tog}
-        <div class="tree-ico" style="color:${cfg.color}">${cfg.icon}</div>
-        <span class="tree-txt">${escH(node.name)}</span>
-        ${statusDot}
-        <div class="tree-acts">${acts}</div>
-        <span class="tree-badge ${cfg.bc}">${cfg.label}</span>
-      </div>
-    </div>
-    <div class="tree-children ${isOpen?'open':''}" id="kids-${node.id}"></div>`;
-
-  if(hasKids&&isOpen){
-    const kc=div.querySelector('#kids-'+node.id);
-    children.forEach((c,ci)=>kc.appendChild(buildTreeNode(c,[...indentLevels,isLast],ci===children.length-1)));
-  }
+  acts+='<button class="tab d" title="Remover" onclick="remNode(\''+node.id+'\',event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>';
+  div.innerHTML='<div class="tr"><div class="ti'+(isSel?' on':'')+'" onclick="selN(\''+node.id+'\')"><div class="tind">'+ind+'</div>'+tog+'<div class="tico" style="color:'+cfg.color+'">'+cfg.icon+'</div><span class="ttxt">'+esc(node.name)+'</span>'+sdot+'<div class="tacts">'+acts+'</div><span class="tbadge '+cfg.bc+'">'+cfg.label+'</span></div></div><div class="tkids'+(isOpen?' op':'')+'" id="k-'+node.id+'"></div>';
+  if(hasKids&&isOpen){var kc=div.querySelector('#k-'+node.id);kids.forEach(function(c,ci){kc.appendChild(buildNode(c,levels.concat([isLast]),ci===kids.length-1));});}
   return div;
 }
 
-function togNode(id,e) {
-  e.stopPropagation();
-  const n=getNode(id); if(!n)return;
-  n.open=!n.open; saveAll(); renderTree();
-}
+function togN(id,e){e.stopPropagation();var n=getN(id);if(!n)return;n.open=!n.open;saveAll();renderTree();}
+function selN(id){var p=cp();if(!p)return;p._sel=id;renderTree();renderMain();}
 
-function selNode(id) {
-  const p=curProj(); if(!p)return;
-  p._sel=id; renderTree(); renderMain();
-}
-
-// ══════════ MAIN PANEL ══════════
-function renderMain() {
-  const empty=document.getElementById('emptyState');
-  const detail=document.getElementById('screenDetail');
-  const nodeInfo=document.getElementById('nodeInfo');
-  const p=curProj();
-  const selId=p?._sel;
-
-  empty.style.display='none'; detail.classList.remove('visible'); nodeInfo.classList.remove('visible');
-
-  if(!p||!selId){ empty.style.display='flex'; return; }
-  const node=getNode(selId); if(!node){ empty.style.display='flex'; return; }
-
+// ── MAIN ──
+function renderMain(){
+  var es=document.getElementById('esEl'),sd=document.getElementById('sdEl'),ni=document.getElementById('niEl');
+  es.style.display='none';sd.classList.remove('on');ni.classList.remove('on');
+  var p=cp();if(!p||!p._sel){es.style.display='flex';return;}
+  var node=getN(p._sel);if(!node){es.style.display='flex';return;}
   if(node.type==='screen'){
-    detail.classList.add('visible');
-    document.getElementById('detailPath').textContent=nodePath(node.id);
-    document.getElementById('detailTitle').value=node.name;
-    document.getElementById('statusSelect').value=node.status||'draft';
-    // populate sections
-    SEC_KEYS.forEach((k,i)=>{ document.getElementById('f'+i).value=node.data?.[k]||''; });
-    updateTabNumbers();
-    switchSec(curSecIdx);
+    sd.classList.add('on');
+    document.getElementById('dPath').textContent=npath(node.id);
+    document.getElementById('dTitle').value=node.name;
+    document.getElementById('dStatus').value=node.status||'draft';
+    SKEYS.forEach(function(k,i){document.getElementById('f'+i).value=(node.data&&node.data[k])||'';});
+    updBadges();switchSec(curSec);
   } else {
-    nodeInfo.classList.add('visible');
-    const cfg=TYPE_CFG[node.type];
+    ni.classList.add('on');
+    var c=TCFG[node.type];
     document.getElementById('niTitle').textContent=node.name;
-    const kids=getChildren(node.id);
-    // count screens recursively
-    const allScreens=getAllScreens(node.id);
-    const done=allScreens.filter(n=>n.status==='done').length;
-    const pct=allScreens.length?Math.round(done/allScreens.length*100):0;
-    document.getElementById('niDesc').textContent=`${cfg.label} com ${kids.length} item(s) direto(s). ${allScreens.length} tela(s) total — ${done} concluída(s).`;
-    document.getElementById('niProgress').style.width=pct+'%';
-    document.getElementById('niProgressLabel').textContent=`${done} / ${allScreens.length} telas (${pct}%)`;
-    const niA=document.getElementById('niActions');
-    const addType=node.type==='module'?'submodule':'screen';
-    niA.innerHTML=`
-      <button class="btn-ni primary" onclick="openAddModal('${addType}','${node.id}')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-        ${node.type==='module'?'Add Submódulo':'Add Tela'}
-      </button>
-      <button class="btn-ni secondary" onclick="openAddModal('screen','${node.id}')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        Add Tela
-      </button>`;
+    var kids=getKids(node.id),all=allScrs(node.id),done=all.filter(function(n){return n.status==='done';}).length;
+    var pct=all.length?Math.round(done/all.length*100):0;
+    document.getElementById('niDesc').textContent=c.label+' com '+kids.length+' filho(s). '+all.length+' tela(s) — '+done+' concluída(s).';
+    document.getElementById('niProg').style.width=pct+'%';
+    document.getElementById('niProgLbl').textContent=done+' / '+all.length+' ('+pct+'%)';
+    var addT=node.type==='module'?'submodule':'screen';
+    document.getElementById('niActs').innerHTML='<button class="btn-ni p" onclick="openAddModal(\''+addT+'\',\''+node.id+'\')">'+(node.type==='module'?'Add Submódulo':'Add Tela')+'</button>'+'<button class="btn-ni s" onclick="openAddModal(\'screen\',\''+node.id+'\')">Add Tela</button>';
   }
 }
 
-function getAllScreens(parentId) {
-  const res=[];
-  const kids=getChildren(parentId);
-  kids.forEach(k=>{ if(k.type==='screen') res.push(k); else res.push(...getAllScreens(k.id)); });
-  return res;
+function allScrs(pid){var r=[];getKids(pid).forEach(function(k){if(k.type==='screen')r.push(k);else r=r.concat(allScrs(k.id));});return r;}
+function updateTitle(){var p=cp(),n=getN(p&&p._sel);if(!n)return;n.name=document.getElementById('dTitle').value;saveAll();renderTree();document.getElementById('dPath').textContent=npath(p._sel);schedSync();}
+function updateStatus(){var p=cp(),n=getN(p&&p._sel);if(!n)return;n.status=document.getElementById('dStatus').value;saveAll();renderTree();schedSync();}
+function saveSection(idx,val){var p=cp(),n=getN(p&&p._sel);if(!n)return;if(!n.data)n.data={};n.data[SKEYS[idx]]=val;saveAll();updBadges();schedSync();}
+function updBadges(){var p=cp(),n=getN(p&&p._sel);if(!n)return;SKEYS.forEach(function(k,i){var el=document.getElementById('tn'+i);if(!el)return;var ok=!!(n.data&&n.data[k]&&n.data[k].trim());el.textContent=ok?'✓':'';el.style.background=ok?'#2E7D32':'';});}
+
+// ── SECTION TABS ──
+function switchSec(idx){
+  curSec=idx;
+  document.querySelectorAll('.stab').forEach(function(t,i){t.classList.toggle('on',i===idx);});
+  document.querySelectorAll('.spane').forEach(function(p,i){p.classList.toggle('on',i===idx);});
 }
 
-function updateNodeTitle() {
-  const p=curProj(); const n=getNode(p?._sel); if(!n)return;
-  n.name=document.getElementById('detailTitle').value;
-  saveAll(); renderTree();
-  document.getElementById('detailPath').textContent=nodePath(p._sel);
-  scheduleSync();
+// ── EXPAND ──
+function expandSec(idx){
+  expSecIdx=idx;
+  document.getElementById('expSecTitle').textContent='Editando: '+SLBLS[idx];
+  var p=cp(),n=getN(p&&p._sel);
+  document.getElementById('expTA').value=(n&&n.data&&n.data[SKEYS[idx]])||'';
+  openM('moExpand');setTimeout(function(){document.getElementById('expTA').focus();},80);
+}
+function syncExpand(){
+  if(expSecIdx<0)return;
+  var val=document.getElementById('expTA').value;
+  document.getElementById('f'+expSecIdx).value=val;
+  saveSection(expSecIdx,val);
 }
 
-function updateStatus() {
-  const p=curProj(); const n=getNode(p?._sel); if(!n)return;
-  n.status=document.getElementById('statusSelect').value;
-  saveAll(); renderTree(); scheduleSync();
+// ── AI ──
+function aiSection(idx){
+  var p=cp(),n=getN(p&&p._sel);if(!n)return;
+  var cur=(n.data&&n.data[SKEYS[idx]])||'';
+  var prompt='Você é um analista de sistemas sênior. Projeto: '+p.name+'. Stack: '+(p.stack||'não especificada')+'. Tela: '+n.name+'.\n\nSeção — '+SLBLS[idx]+':\n'+(cur||'(vazia)')+'\n\nMelhore e complete esta seção de forma objetiva. Documente apenas o que a IA de desenvolvimento não deduz sozinha. Retorne apenas o texto melhorado, sem comentários extras.';
+  var btns=document.querySelectorAll('.btn-s.ai');
+  btns.forEach(function(b){b.disabled=true;b.textContent='Aguarde...';});
+  callClaude(prompt).then(function(r){
+    document.getElementById('f'+idx).value=r;
+    saveSection(idx,r);
+    if(expSecIdx===idx)document.getElementById('expTA').value=r;
+    toast('Seção melhorada!','ok');
+  }).catch(function(e){toast('Erro IA: '+e.message,'err');})
+  .finally(function(){btns.forEach(function(b){b.disabled=false;b.textContent='Melhorar com IA';});});
 }
 
-function saveSection(idx, value) {
-  const p=curProj(); const n=getNode(p?._sel); if(!n)return;
-  if(!n.data)n.data={};
-  n.data[SEC_KEYS[idx]]=value;
-  saveAll(); updateTabNumbers(); scheduleSync();
+async function callClaude(prompt){
+  var r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+  var d=await r.json();
+  if(!r.ok)throw new Error(d.error&&d.error.message||'Erro API');
+  return (d.content&&d.content[0]&&d.content[0].text)||'';
 }
 
-function updateTabNumbers() {
-  const p=curProj(); const n=getNode(p?._sel); if(!n)return;
-  SEC_KEYS.forEach((k,i)=>{
-    const filled=!!(n.data?.[k]?.trim());
-    const el=document.getElementById('tn'+i);
-    if(el){ el.textContent=filled?'✓':''; el.style.background=filled?'#2E7D32':''; }
-  });
-}
+// ── PROMPT ──
+function selTarget(el,t){pTarget=t;document.querySelectorAll('.tchip').forEach(function(c){c.classList.remove('on');});el.classList.add('on');}
 
-// ══════════ SECTION TABS ══════════
-function switchSec(idx) {
-  curSecIdx=idx;
-  document.querySelectorAll('.sec-tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
-  document.querySelectorAll('.sec-pane').forEach((p,i)=>p.classList.toggle('active',i===idx));
-}
-
-// ══════════ EXPAND MODAL ══════════
-function expandSec(idx) {
-  expandSecIdx=idx;
-  document.getElementById('expandTitle').textContent='✏ '+SEC_LABELS[idx];
-  const p=curProj(); const n=getNode(p?._sel);
-  document.getElementById('expandTA').value=n?.data?.[SEC_KEYS[idx]]||'';
-  document.getElementById('modalExpand').classList.add('open');
-  setTimeout(()=>document.getElementById('expandTA').focus(),80);
-}
-function syncExpandBack() {
-  if(expandSecIdx<0)return;
-  const val=document.getElementById('expandTA').value;
-  document.getElementById('f'+expandSecIdx).value=val;
-  saveSection(expandSecIdx,val);
-}
-
-// ══════════ AI BUTTONS ══════════
-function aiSection(idx) {
-  const p=curProj(); const n=getNode(p?._sel); if(!n)return;
-  const current=n.data?.[SEC_KEYS[idx]]||'';
-  const projInfo=`Projeto: ${p.name}. Stack: ${p.stack||'não especificada'}.`;
-  const screenInfo=`Tela: ${n.name}. Caminho: ${nodePath(n._sel||n.id||'')}.`;
-  const prompt=`Você é um analista de sistemas sênior. ${projInfo} ${screenInfo}\n\nSeção atual — ${SEC_LABELS[idx]}:\n${current||'(vazia)'}\n\nMelhore e complete esta seção de forma objetiva e técnica. Documente apenas o que a IA de desenvolvimento não consegue deduzir sozinha. Retorne apenas o texto melhorado, sem comentários.\`;
-  callClaude(prompt).then(result=>{
-    document.getElementById('f'+idx).value=result;
-    saveSection(idx,result);
-    if(expandSecIdx===idx) document.getElementById('expandTA').value=result;
-    toast('Seção melhorada com IA!','success');
-  }).catch(e=>toast('Erro IA: '+e.message,'error'));
-}
-
-// ══════════ PROMPT IA ══════════
-function selectTarget(el, t) {
-  promptTarget=t;
-  document.querySelectorAll('.target-chip').forEach(c=>c.classList.remove('selected'));
-  el.classList.add('selected');
-}
-
-function generatePrompt() {
-  const p=curProj(); const n=getNode(p?._sel);
-  if(!n||n.type!=='screen'){ toast('Selecione uma tela primeiro.','error'); return; }
-  const d=n.data||{};
-  const stack=p.stack||'stack não especificada';
-
-  let prompt='';
-
-  if(promptTarget==='Claude'){
-    prompt=`# Spec — ${n.name}
-Projeto: ${p.name}${p.desc?' — '+p.desc:''}
-Stack: ${stack}
-Caminho: ${nodePath(n.id)}
-
-## 1. Objetivo
-${d.objetivo||'(não preenchido)'}
-
-## 2. Regras de Negócio
-${d.regras||'(não preenchido)'}
-
-## 3. Estrutura da Tela
-${d.estrutura||'(não preenchido)'}
-
-## 4. Fluxo
-${d.fluxo||'(não preenchido)'}
-
-## 5. Permissões
-${d.permissoes||'(não preenchido)'}
-
-## 6. Integrações
-${d.integracoes||'(não preenchido)'}
-
-## 7. Critérios de Aceitação
-${d.criterios||'(não preenchido)'}
-
----
-Com base nesta especificação, gere o código completo para esta funcionalidade na stack ${stack}, incluindo:
-- Banco de dados (DDL / migration)
-- Backend / API
-- Frontend (tela completa)
-- Validações conforme regras de negócio
-- Controle de acesso conforme permissões
-- Testes baseados nos critérios de aceitação`;
-  } else if(promptTarget==='Cursor'||promptTarget==='Windsurf'){
-    prompt=`// SPEC: ${n.name} | ${p.name}
-// Stack: ${stack}
-// Path: ${nodePath(n.id)}
-//
-// OBJETIVO: ${(d.objetivo||'').replace(/\n/g,'\n// ')}
-//
-// REGRAS: ${(d.regras||'').replace(/\n/g,'\n// ')}
-//
-// CAMPOS: ${(d.estrutura||'').replace(/\n/g,'\n// ')}
-//
-// FLUXO: ${(d.fluxo||'').replace(/\n/g,'\n// ')}
-//
-// PERMISSÕES: ${(d.permissoes||'').replace(/\n/g,'\n// ')}
-//
-// INTEGRAÇÕES: ${(d.integracoes||'').replace(/\n/g,'\n// ')}
-//
-// CRITÉRIOS: ${(d.criterios||'').replace(/\n/g,'\n// ')}
-//
-// Implemente esta funcionalidade completa na stack ${stack}.`;
+function generatePrompt(){
+  var p=cp(),n=getN(p&&p._sel);
+  if(!n||n.type!=='screen'){toast('Selecione uma Tela primeiro.','err');return;}
+  var d=n.data||{},stack=p.stack||'stack não especificada',out='';
+  if(pTarget==='Claude'){
+    out='# Spec — '+n.name+'\nProjeto: '+p.name+(p.desc?' — '+p.desc:'')+'\nStack: '+stack+'\nCaminho: '+npath(n.id)+'\n\n## 1. Objetivo\n'+(d.objetivo||'(não preenchido)')+'\n\n## 2. Regras de Negócio\n'+(d.regras||'(não preenchido)')+'\n\n## 3. Estrutura da Tela\n'+(d.estrutura||'(não preenchido)')+'\n\n## 4. Fluxo\n'+(d.fluxo||'(não preenchido)')+'\n\n## 5. Permissões\n'+(d.permissoes||'(não preenchido)')+'\n\n## 6. Integrações\n'+(d.integracoes||'(não preenchido)')+'\n\n## 7. Critérios de Aceitação\n'+(d.criterios||'(não preenchido)')+'\n\n---\nCom base nesta especificação, gere o código completo na stack '+stack+', incluindo:\n- Banco de dados (DDL / migration)\n- Backend / API\n- Frontend (tela completa)\n- Validações conforme regras de negócio\n- Controle de acesso conforme permissões\n- Testes baseados nos critérios de aceitação';
+  } else if(pTarget==='Cursor'||pTarget==='Windsurf'){
+    out='// SPEC: '+n.name+' | '+p.name+'\n// Stack: '+stack+'\n// Path: '+npath(n.id)+'\n//\n// OBJETIVO: '+(d.objetivo||'').replace(/\n/g,'\n// ')+'\n//\n// REGRAS: '+(d.regras||'').replace(/\n/g,'\n// ')+'\n//\n// CAMPOS: '+(d.estrutura||'').replace(/\n/g,'\n// ')+'\n//\n// FLUXO: '+(d.fluxo||'').replace(/\n/g,'\n// ')+'\n//\n// PERMISSÕES: '+(d.permissoes||'').replace(/\n/g,'\n// ')+'\n//\n// INTEGRAÇÕES: '+(d.integracoes||'').replace(/\n/g,'\n// ')+'\n//\n// CRITÉRIOS: '+(d.criterios||'').replace(/\n/g,'\n// ')+'\n//\n// Implemente esta funcionalidade completa na stack '+stack+'.';
   } else {
-    prompt=`Preciso que você construa a tela "${n.name}" do sistema "${p.name}".
-
-**Stack:** ${stack}
-
-**O que esta tela faz:**
-${d.objetivo||'(não preenchido)'}
-
-**Campos e layout:**
-${d.estrutura||'(não preenchido)'}
-
-**Fluxo de uso:**
-${d.fluxo||'(não preenchido)'}
-
-**Regras que você DEVE implementar:**
-${d.regras||'(não preenchido)'}
-
-**Permissões de acesso:**
-${d.permissoes||'(não preenchido)'}
-
-**Integrações necessárias:**
-${d.integracoes||'(não preenchido)'}
-
-**A tela está correta quando:**
-${d.criterios||'(não preenchido)'}
-
-Gere o código completo e funcional.`;
+    out='Preciso que você construa a tela "'+n.name+'" do sistema "'+p.name+'".\n\n**Stack:** '+stack+'\n\n**O que esta tela faz:**\n'+(d.objetivo||'(não preenchido)')+'\n\n**Campos e layout:**\n'+(d.estrutura||'(não preenchido)')+'\n\n**Fluxo de uso:**\n'+(d.fluxo||'(não preenchido)')+'\n\n**Regras que você DEVE implementar:**\n'+(d.regras||'(não preenchido)')+'\n\n**Permissões de acesso:**\n'+(d.permissoes||'(não preenchido)')+'\n\n**Integrações necessárias:**\n'+(d.integracoes||'(não preenchido)')+'\n\n**A tela está correta quando:**\n'+(d.criterios||'(não preenchido)')+'\n\nGere o código completo e funcional.';
   }
-
-  document.getElementById('promptOutput').textContent=prompt;
-  document.getElementById('promptOutputTitle').textContent='Prompt — '+promptTarget;
+  document.getElementById('pout').textContent=out;
+  document.getElementById('poutTitle').textContent='Prompt — '+pTarget;
 }
 
-function copyPrompt() {
-  const t=document.getElementById('promptOutput').textContent;
-  if(t.includes('Clique em')) { toast('Gere o prompt primeiro.','error'); return; }
-  navigator.clipboard.writeText(t).then(()=>toast('Prompt copiado!','success'));
+function copyPrompt(){
+  var t=document.getElementById('pout').textContent;
+  if(t.indexOf('Clique em')===0){toast('Gere o prompt primeiro.','err');return;}
+  navigator.clipboard.writeText(t).then(function(){toast('Copiado!','ok');});
 }
 
-// ══════════ CLAUDE API ══════════
-async function callClaude(prompt) {
-  const r=await fetch('https://api.anthropic.com/v1/messages',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({ model:'claude-sonnet-4-6', max_tokens:1000, messages:[{role:'user',content:prompt}] })
-  });
-  const d=await r.json();
-  if(!r.ok) throw new Error(d.error?.message||'Erro API');
-  return d.content?.[0]?.text||'';
-}
-
-// ══════════ ADD NODE MODAL ══════════
-let _addCtx={};
-function openAddModal(type, parentId, e) {
-  if(e) e.stopPropagation();
-  _addCtx={type, parentId:parentId||null};
-  const parent=parentId?getNode(parentId):null;
-  document.getElementById('mAddName').value='';
-
+// ── ADD MODAL ──
+var _actx={};
+function openAddModal(type,parentId,e){
+  if(e)e.stopPropagation();
+  _actx={type:type,parentId:parentId||null};
+  var par=parentId?getN(parentId):null;
+  document.getElementById('moAddName').value='';
+  document.getElementById('moAddTypeSec').style.display='none';
   if(type==='module'){
-    document.getElementById('mAddTitle').textContent='Novo Módulo';
-    document.getElementById('mAddSub').textContent='Módulos agrupam submódulos e telas de primeiro nível.';
-    document.getElementById('mAddTypeSection').style.display='none';
+    document.getElementById('moAddT').textContent='Novo Módulo';
+    document.getElementById('moAddSub').textContent='Módulos agrupam submódulos e telas.';
   } else if(type==='submodule'){
-    document.getElementById('mAddTitle').textContent='Adicionar em: '+(parent?escH(parent.name):'');
-    document.getElementById('mAddSub').textContent='Escolha o tipo do novo item.';
-    document.getElementById('mAddTypeSection').style.display='block';
-    document.getElementById('mAddTypeGrid').innerHTML=`
-      <div class="mto sel" onclick="selAddType('submodule',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#005A8E" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="mto-label">Submódulo</span><span class="mto-desc">Agrupa telas</span></div>
-      <div class="mto" onclick="selAddType('screen',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="mto-label">Tela</span><span class="mto-desc">Funcionalidade</span></div>`;
+    document.getElementById('moAddT').textContent='Adicionar em: '+(par?esc(par.name):'');
+    document.getElementById('moAddSub').textContent='Escolha o tipo.';
+    document.getElementById('moAddTypeSec').style.display='block';
+    document.getElementById('moAddTG').innerHTML='<div class="mto on" onclick="selAddT(\'submodule\',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#005A8E" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="mto-l">Submódulo</span><span class="mto-d">Agrupa telas</span></div><div class="mto" onclick="selAddT(\'screen\',this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B5E20" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="mto-l">Tela</span><span class="mto-d">Funcionalidade</span></div>';
   } else {
-    document.getElementById('mAddTitle').textContent='Nova Tela'+(parent?' em: '+escH(parent.name):'');
-    document.getElementById('mAddSub').textContent='Telas são as unidades de documentação do sistema.';
-    document.getElementById('mAddTypeSection').style.display='none';
+    document.getElementById('moAddT').textContent='Nova Tela'+(par?' em: '+esc(par.name):'');
+    document.getElementById('moAddSub').textContent='Telas são as unidades de documentação.';
   }
-  document.getElementById('modalAdd').classList.add('open');
-  setTimeout(()=>document.getElementById('mAddName').focus(),80);
+  openM('moAdd');setTimeout(function(){document.getElementById('moAddName').focus();},80);
 }
-function selAddType(type, el) {
-  _addCtx.type=type;
-  document.querySelectorAll('.mto').forEach(o=>o.classList.remove('sel'));
-  el.classList.add('sel');
-}
-function closeModalAdd() { document.getElementById('modalAdd').classList.remove('open'); }
-function confirmAdd() {
-  const p=curProj(); if(!p)return;
-  const name=document.getElementById('mAddName').value.trim();
-  if(!name){ document.getElementById('mAddName').focus(); return; }
-  const node={ id:uid(), name, type:_addCtx.type, parentId:_addCtx.parentId, open:true, status:'draft', data:{} };
+function selAddT(type,el){_actx.type=type;document.querySelectorAll('.mto').forEach(function(o){o.classList.remove('on');});el.classList.add('on');}
+function closeMoAdd(){closeM('moAdd');}
+function confirmAdd(){
+  var p=cp();if(!p)return;
+  var name=document.getElementById('moAddName').value.trim();if(!name){document.getElementById('moAddName').focus();return;}
+  var node={id:uid(),name:name,type:_actx.type,parentId:_actx.parentId,open:true,status:'draft',data:{}};
   p.nodes.push(node);
-  const par=_addCtx.parentId?getNode(_addCtx.parentId):null;
-  if(par) par.open=true;
-  p._sel=node.id;
-  saveAll(); closeModalAdd(); renderTree(); renderMain(); scheduleSync();
+  var par=_actx.parentId?getN(_actx.parentId):null;if(par)par.open=true;
+  p._sel=node.id;saveAll();closeMoAdd();renderTree();renderMain();schedSync();
 }
 
-// ══════════ REMOVE ══════════
-function removeNode(id,e) {
-  if(e) e.stopPropagation();
+// ── REMOVE ──
+function remNode(id,e){
+  if(e)e.stopPropagation();
   if(!confirm('Remover este item e todos os filhos?'))return;
-  const p=curProj(); if(!p)return;
-  const remRec=id=>{ getChildren(id).forEach(c=>remRec(c.id)); p.nodes=p.nodes.filter(n=>n.id!==id); };
-  remRec(id);
-  const isDesc=(anc,nid)=>{ if(!nid)return false; const n=p.nodes.find(x=>x.id===nid); if(!n)return false; return n.parentId===anc||isDesc(anc,n.parentId); };
-  if(p._sel===id||isDesc(id,p._sel)) p._sel=null;
-  saveAll(); renderTree(); renderMain(); scheduleSync();
+  var p=cp();if(!p)return;
+  function rr(i){getKids(i).forEach(function(c){rr(c.id);});p.nodes=p.nodes.filter(function(n){return n.id!==i;});}
+  rr(id);
+  function isD(a,ni){if(!ni)return false;var n=p.nodes.find(function(x){return x.id===ni;});if(!n)return false;return n.parentId===a||isD(a,n.parentId);}
+  if(p._sel===id||isD(id,p._sel))p._sel=null;
+  saveAll();renderTree();renderMain();schedSync();
 }
 
-// ══════════ EXPORT ══════════
-function openExportJSON() {
-  const p=curProj(); if(!p){toast('Nenhum projeto aberto.','error');return;}
-  document.getElementById('exportTitle').textContent='JSON — '+p.name;
-  document.getElementById('exportCode').textContent=JSON.stringify({name:p.name,desc:p.desc,stack:p.stack,nodes:p.nodes},null,2);
-  document.getElementById('modalExport').classList.add('open');
+// ── EXPORT ──
+function openExportJSON(){var p=cp();if(!p){toast('Nenhum projeto aberto.','err');return;}document.getElementById('expTitle').textContent='JSON — '+p.name;document.getElementById('expCode').textContent=JSON.stringify({name:p.name,desc:p.desc,stack:p.stack,nodes:p.nodes},null,2);openM('moExport');}
+function openExportSpec(){
+  var p=cp();if(!p){toast('Nenhum projeto aberto.','err');return;}
+  var lines=['# '+p.name];
+  if(p.desc)lines.push('> '+p.desc);if(p.stack)lines.push('> **Stack:** '+p.stack);lines.push('');
+  function b(pid,lv){getKids(pid).forEach(function(n){lines.push('#'.repeat(Math.min(lv+1,4))+' '+n.name+' ['+((TCFG[n.type]&&TCFG[n.type].label)||n.type)+']');if(n.type==='screen'&&n.data){SKEYS.forEach(function(k,i){if(n.data[k])lines.push('\n**'+SLBLS[i]+':**\n'+n.data[k]);});}lines.push('');b(n.id,lv+1);});}
+  b(null,1);
+  document.getElementById('expTitle').textContent='Spec — '+p.name;
+  document.getElementById('expCode').textContent=lines.join('\n');openM('moExport');
 }
-function openExportSpec() {
-  const p=curProj(); if(!p){toast('Nenhum projeto aberto.','error');return;}
-  let lines=[`# ${p.name}`];
-  if(p.desc) lines.push(`> ${p.desc}`);
-  if(p.stack) lines.push(`> **Stack:** ${p.stack}`);
-  lines.push('');
-  const build=(parentId,level)=>{
-    getChildren(parentId).forEach(n=>{
-      lines.push(`${'#'.repeat(Math.min(level+1,4))} ${n.name} [${TYPE_CFG[n.type]?.label||n.type}]`);
-      if(n.type==='screen'&&n.data){
-        const d=n.data;
-        SEC_KEYS.forEach((k,i)=>{ if(d[k]) lines.push(`\n**${SEC_LABELS[i]}:**\n${d[k]}`); });
-      }
-      lines.push('');
-      build(n.id,level+1);
-    });
-  };
-  build(null,1);
-  document.getElementById('exportTitle').textContent='Spec Markdown — '+p.name;
-  document.getElementById('exportCode').textContent=lines.join('\n');
-  document.getElementById('modalExport').classList.add('open');
-}
-function copyExport() {
-  navigator.clipboard.writeText(document.getElementById('exportCode').textContent).then(()=>{
-    const b=document.querySelector('#modalExport .btn-m.ok');
-    b.textContent='✓ Copiado!'; setTimeout(()=>b.textContent='Copiar',1800);
-  });
-}
+function copyExport(){navigator.clipboard.writeText(document.getElementById('expCode').textContent).then(function(){var b=document.querySelector('#moExport .btn-m.ok');b.textContent='✓ Copiado!';setTimeout(function(){b.textContent='Copiar';},1800);});}
 
-// ══════════ TOAST ══════════
-const ICONS={ success:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>`, error:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`, info:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>` };
-function toast(msg, type='info') {
-  const t=document.createElement('div');
-  t.className='toast '+type;
-  t.innerHTML=(ICONS[type]||'')+escH(msg);
-  document.getElementById('toastWrap').appendChild(t);
-  setTimeout(()=>t.remove(),3500);
-}
+// ── MODALS ──
+function openM(id){document.getElementById(id).classList.add('on');}
+function closeM(id){document.getElementById(id).classList.remove('on');}
+['moAdd','moNewProj','moExport','moExpand'].forEach(function(id){document.getElementById(id).addEventListener('click',function(e){if(e.target===this)closeM(id);});});
 
-// ══════════ UTILS ══════════
-function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-// close on backdrop
-['modalAdd','modalNewProj','modalExport','modalExpand'].forEach(id=>{
-  document.getElementById(id).addEventListener('click',function(e){ if(e.target===this)this.classList.remove('open'); });
-});
+// ── TOAST ──
+var TICO={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>',err:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>'};
+function toast(msg,type){type=type||'info';var t=document.createElement('div');t.className='toast '+(type==='ok'?'ok':type==='err'?'err':'info');t.innerHTML=(TICO[type]||'')+esc(msg);document.getElementById('tw').appendChild(t);setTimeout(function(){t.remove();},3500);}
 </script>
 </body>
 </html>
